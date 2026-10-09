@@ -50,7 +50,8 @@ can identify candidates but cannot establish what an unread review argued.
 Present the selected corpus and scientific reasons for inclusion. Honor selection
 already authorized by the request; ask about material scope expansion rather than
 adding an ingestion approval round. Include meaningful alternatives, negative
-results and foundational work; do not use citation-count thresholds.
+results and foundational work; do not use citation-count thresholds to exclude
+papers explicitly selected for this dive.
 
 ## 2. Ingest the selected corpus
 
@@ -63,8 +64,10 @@ The runner owns source retrieval, full-text extraction, summaries, foundational
 references, archives and cleanup. Do not dispatch a second set of paper workers,
 review their generated summaries, perform identity-validation batches, create
 stubs, or wire authors before accepting their pages. Inaccessible papers remain
-reported gaps. Foundational citations join the ordinary queue; a dive need not
-wait for the entire background queue or every new reference before synthesizing.
+reported gaps. New foundational citations enter the ledger and are queued only
+when enough distinct ingested papers cite them. The selected dive corpus bypasses
+that threshold. A dive need not wait for the entire background queue or every new
+reference before synthesizing.
 
 Keep only the selected IDs, page paths, search decisions and unresolved gaps in a
 small working document if needed for resumption. Resume from runner status rather

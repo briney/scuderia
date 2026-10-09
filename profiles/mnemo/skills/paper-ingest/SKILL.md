@@ -14,7 +14,7 @@ eval_contract:
     - "RECOVERY — retries resume unfinished operations without repeating completed writing"
   hard_fails:
     - Treating an abstract-only result as a full manuscript page.
-    - Reintroducing summary reviews, citation-count thresholds or old-page reconciliation.
+    - Reintroducing summary reviews, scientific acceptance gates or old-page reconciliation.
     - Claiming unavailable documents or failed uploads are complete.
 ---
 
@@ -61,7 +61,9 @@ The external queue is the source of operational status, not paper frontmatter.
 
 Paper pages are replaceable machine outputs. No manual-edit reconciliation,
 independent fact checker, summary evaluation or author/concept propagation is part
-of ingestion. Foundational references enter the ledger as ordinary queued work.
+of ingestion. Foundational references enter the ledger; the runner queues them
+only after its configured number of distinct ingested papers cite them (default
+three). Explicit requests and selected reading lists bypass this threshold.
 A missing full manuscript stays pending, and does not become an abstract summary.
 
 The supervising agent owns Git closeout under `skills/git-ops/SKILL.md` and the

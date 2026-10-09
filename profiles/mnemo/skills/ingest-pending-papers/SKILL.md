@@ -30,8 +30,10 @@ no separate wave scheduler or paper-specific timeout budget.
 Report completed page paths, pending originals, failed uploads and actionable
 errors from status. Failed operations can be resumed with `retry` when their cause
 is resolved; do not automatically regenerate pages to repair archive or Git errors.
-New foundational references are ordinary queue items, not prerequisites for their
-citing paper. Do not scan page frontmatter to recreate a second queue.
+New foundational references remain in the ledger until the configured number of
+distinct ingested papers cite them (default three). They do not hold up the citing
+paper. Explicit requests and selected reading lists enter the queue immediately.
+Do not scan page frontmatter to recreate a second queue.
 
 The parent closes completed owned pages in coherent groups through `git-ops`,
 including the required frontmatter lint. Never stage unrelated edits or fetch/push
