@@ -1,17 +1,17 @@
 # Author identity and ledger mutation
 
-Load for deferred author maintenance in `retroactive-linking`, including
-parent-owned wiring after scientific publication.
+Load for explicitly selected author maintenance in `retroactive-linking` or
+`enrich`. This is separate graph work, never an ingestion completion condition.
 `skills/conventions/author-ledger.md` owns ledger schema and promotion;
-this reference owns the shared mutation procedure. It also serves queue drains
-and dives; do not copy its algorithms into those callers.
+this reference owns the shared mutation procedure. Paper ingestion does not
+invoke it, and queues/dives do not wait for author maintenance.
 
 ## Resolve authors before writing
 
 1. Obtain the complete individual-author list from the canonical source.
    Preserve display-name diacritics. Collectives are not individual person
    pages; record collective-only authorship when `authors: []` is warranted.
-2. Run `skills/paper-ingest/scripts/check_authors.py --ledger
+2. Run `skills/enrich/scripts/check_authors.py --ledger
    <brain>/people/_ledger.yaml --people-dir <brain>/people <names...>`.
    The script parses the ledger and compares name-token sets; it does not
    search person-page names independently and is not a final identity verdict.
@@ -27,9 +27,9 @@ and dives; do not copy its algorithms into those callers.
    signal. Never merge on the presence of an ORCID alone.
 4. Reuse the exact existing slug for a confirmed identity, even if its spelling
    is nonstandard. Derive genuinely new slugs with `scripts/slugify_name.py`
-   relative to paper-ingest. For a verified different person whose base slug
+   relative to enrich. For a verified different person whose base slug
    is occupied, follow the convention's disambiguation rule; do not rename the
-   incumbent during ingestion. Flag unresolved collisions for entity-resolution.
+   incumbent during author maintenance. Flag unresolved collisions for entity-resolution.
    Build `authors:` and the wiring table from the same resolved slug list.
    An inherited link is a candidate, not identity evidence. If equivalence is
    unresolved, retain the source display name in the citation and record the
@@ -50,11 +50,9 @@ required inputs, not the summary alone.
 
 ## Ownership and branches
 
-One parent owns all shared-file writes during a parallel ingestion campaign.
-Children in page-only mode do not edit the ledger, person pages, bibliography
-stubs, concepts, or propagation inbox. A standalone ingest owns these writes
-itself. Do not interpret a partial instruction such as 'no new ledger entries'
-as permission to guess the remaining ownership; assign all branches explicitly.
+One maintenance primary owns the shared person/ledger writes. Paper-ingestion
+workers do not edit these files. Preserve non-owned content and current writer
+ownership when doing explicitly selected maintenance.
 
 For each resolved individual author:
 
@@ -75,7 +73,7 @@ Never count bibliography stubs as ingested author evidence.
 
 ## New-entry append
 
-`skills/paper-ingest/scripts/ledger-append.py` implements new-entry append only.
+`skills/enrich/scripts/ledger-append.py` implements new-entry append only.
 It does not update citations on existing entries or perform promotion. Copy it
 to a uniquely named temporary script, set the actual ledger path and explicit
 per-author blocks, then invoke an interpreter with Python >=3.10 and PyYAML.
@@ -157,7 +155,6 @@ same-person duplicates under spelling/initial variants before merging.
 Run scoped `lint-frontmatter.py` on the paper, ledger, and touched person pages;
 read its output and respect the exit status. A command pipeline that hides the
 linter failure is not validation.
-For a runtime-managed archived paper, apply paper-side `authors:` changes
-through the guarded amendment flow in `skills/paper-ingest/references/runtime.md`;
-preserve the retained annotated draft, source locators and archive equality.
-Verify the new publication before acknowledging its author follow-up.
+Apply paper-side graph changes as a scoped Markdown/frontmatter edit. Preserve
+the Full manuscript text section and archive locator exactly; graph maintenance
+does not regenerate the summary or invoke ingestion to publish a link change.

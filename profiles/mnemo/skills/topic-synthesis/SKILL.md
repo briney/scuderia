@@ -97,21 +97,19 @@ without conflict.
      means there isn't enough in the brain to synthesize. Tell your human
      plainly; offer `literature-research` to expand the brain first, or
      `query` if the question is conversational.
-   - **Separate complete evidence from queued work.** Under
-     `skills/conventions/paper-stubs.md`, needs-ingest:true can mean a
-     citation-only stub or a PAGE_READY body awaiting parent verification
-     and wiring. Below-threshold stubs may be false, so also inspect the
-     stub tag/body. Count neither kind as a completed evidence page; defer
-     its use until the drain/parent finishes, or name it as an unresolved
-     coverage gap without deriving scientific claims from it.
+   - **Use available manuscript pages.** A queued identifier alone is not
+     scientific evidence. Use the requested pages returned by `paper-ingest status`
+     and report unavailable manuscripts as coverage gaps. A pending PDF/supplement
+     or failed Git push does not invalidate an already-written full-text page.
+     Do not require parent wiring, a summary review or completion of unrelated work.
 
 3. **Read and extract.** For each paper page (`brain-read`), pull:
-   - The **claims** the paper actually makes (`## Findings`,
-     `## Analysis`).
+   - The **claims** the paper actually makes (`### Findings`,
+     `### Analysis`).
    - The **evidence** the paper rests on (assay, cohort, sample size,
      effect size where stated).
    - **Counter-evidence** or limits the paper itself acknowledges
-     (`## Limitations`).
+     (`### Limitations`).
    - The paper's identifier (DOI / PMID) and slug for citation.
 
    Maintain claim / evidence / hope separation (`SOUL.md` §3): what was
@@ -119,13 +117,13 @@ without conflict.
 
    **Reading at scale (corpora of 15+ papers).** A whole-paper read of
    every page overflows the drafting context. The economical order:
-   read each paper's `## Analysis` FIRST — a well-distilled Analysis
+   read each paper's `### Analysis` FIRST — a well-distilled Analysis
    section already names the paper's position in its own literature
    and its relation to sibling papers (dive-distilled pages cross-link
    their neighbours by design), which is most of what the synthesis
-   needs — then drop into `## Findings` only for the papers whose
+   needs — then drop into `### Findings` only for the papers whose
    Analysis names a quantitative anchor the Thesis will cite. A
-   scripted bulk extract (grep the `## Analysis` block per page into
+   scripted bulk extract (grep the `### Analysis` block per page into
    one working buffer, read that) can reduce repeated full-page reads.
    Re-read Findings wherever a quantitative claim requires primary detail.
 
@@ -251,7 +249,7 @@ and signals** instead:
 
 A new or updated topic page (or approved sibling split), plus a short
 report to your human: the topic, the page kind chosen and why, the count of
-source papers, any stubs flagged, the path to the new page. The page
+source papers, unavailable manuscripts, the path to the new page. The page
 itself is the deliverable; the report is for traceability.
 
 ## Anti-patterns
@@ -261,9 +259,8 @@ itself is the deliverable; the report is for traceability.
 - **Filing a `concept` when the synthesis is a testable claim.** If
   papers fall on both sides of a question, it is a `hypothesis`. Use the
   pro/con structure; do not hide the disagreement in concept prose.
-- **Counting queued or citation-only pages as complete evidence.** A
-  PAGE_READY body can exist while its source checks/wiring are unfinished;
-  the queue flag is not a statement that the body is absent.
+- **Treating a queued identifier as scientific evidence.** Use written full-text
+  pages; report unavailable manuscripts as gaps without deriving findings from them.
 - **Fabricating connections that aren't in the source papers.** Every
   synthesis claim points back to a paper that actually makes it; "the
   literature converges on X" is fine only when X is something multiple

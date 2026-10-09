@@ -2,8 +2,8 @@
 
 A `people/` page is a curated profile, not a graph artifact. Paper ingestion
 records every source author in `author_names`; independently verified identities
-go into `authors:` as `people/<slug>`. Deferred author maintenance completes
-those graph associations after scientific publication. A *page* under `people/`
+go into `authors:` as `people/<slug>`. Explicit author maintenance may add graph associations separately; ingestion
+does not enqueue or wait for that work. A *page* under `people/`
 is reserved for authors who are load-bearing for the research program.
 The **author ledger** is what tracks every other author:
 the `people/<slug>` wikilinks pointing at no page, with the citations that
@@ -13,7 +13,7 @@ fuzzy one.
 Authoritative source: `DESIGN.md` §2.4 (the graph layer), `graph-and-links.md`,
 and `retroactive-linking`'s deferred-author consumer.
 Mutation and identity-resolution mechanics live in
-`skills/paper-ingest/references/author-ledger-mutation.md`; load that reference
+`skills/conventions/author-ledger-mutation.md`; load that reference
 when performing author wiring, rather than copying a local update recipe.
 
 ## Why the ledger exists
@@ -51,7 +51,7 @@ out of the page-kind glob — `_ledger.yaml` is not a brain page.
 
 ```yaml
 # people/_ledger.yaml
-# Non-paged authors tracked by `paper-ingest`. See
+# Non-paged authors tracked by author maintenance. See
 # skills/conventions/author-ledger.md for the contract.
 entries:
   - slug: example-author
@@ -230,7 +230,7 @@ against.
 ## See also
 
 - `skills/retroactive-linking/SKILL.md` — the deferred-author consumer.
-- `skills/paper-ingest/references/author-ledger-mutation.md` — the shared
+- `skills/conventions/author-ledger-mutation.md` — the shared
   identity and three-branch mutation procedure.
 - `skills/enrich/SKILL.md` — the promotion consumer; called when a
   ledger entry crosses the threshold.

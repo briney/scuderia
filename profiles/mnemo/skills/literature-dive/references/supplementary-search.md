@@ -1,6 +1,6 @@
 # Supplementary search — the axis-reframing method
 
-Load for literature-dive Phase 6 (Prong 2b especially), or any time a
+Load for the literature-dive informed follow-up search, or any time a
 corpus's orthogonal axis is suspected missing. Core gap criteria, prong
 rules, and the human gates stay in SKILL.md; this reference carries the
 generalized method and worked example. Generalized from a worked dive
@@ -40,8 +40,7 @@ anything in the concept page that can guide a better search?*
    false positives; read the evidence before attributing it to a structural
    blind spot. Surface the result to your human, who decides whether further
    work on that axis is warranted; the fraction is not an automatic trigger. If the
-   new axis has grown to rival the original, propose the concept-page
-   split gate (SKILL.md Phase 7) — the human's call, before ingestion
+   new axis has grown to rival the original, propose a concept split through topic-synthesis — the human's call, before ingestion
    begins.
 
 **Why the initial pass missed it (structural, not sloppiness):**

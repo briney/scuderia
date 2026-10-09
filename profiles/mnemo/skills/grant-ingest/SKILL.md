@@ -7,7 +7,7 @@ triggers:
   - a grant document or application package in _drop/
   - review material accompanying a new grant package or requiring first creation of its grant page
 eval_contract:
-  goal: Preserve and distill one grant package with source-verified verbatim prose, review annotations, graph propagation, and citation stubs.
+  goal: Preserve and distill one grant package with source-verified verbatim prose, review annotations, graph propagation, and queued key citations.
   dimensions:
     - "PRESERVATION — science prose and captions survive source-to-page verification"
     - "IDENTITY — package grouping, personnel, and citation seeds come from actual documents"
@@ -16,12 +16,12 @@ eval_contract:
   hard_fails:
     - Losing verbatim source prose or inventing missing citation/personnel information.
     - Losing source fidelity or overlapping shared writes when delegating package work.
-    - Leaving a grant-selected below-threshold stub unqueued.
+    - Leaving a selected key citation out of the external ingestion queue.
 ---
 
 # Grant ingest — distill a grant application package
 
-> **Git closeout:** Follow `skills/git-ops/SKILL.md`. A standalone owner closes one verified grant package, required graph propagation, and citation stubs after archival and verbatim checks. Paper fills remain a later operation. A nested ingest returns its paths and validation to the parent.
+> **Git closeout:** Follow `skills/git-ops/SKILL.md`. A standalone owner closes one verified grant package, required graph propagation, and queued key citations after archival and verbatim checks. Paper fills remain a later operation. A nested ingest returns its paths and validation to the parent.
 
 Turn a grant — a funded or unfunded application, a renewal, a resubmission —
 into one `grant` page that is distilled against grant structure *and* carries
@@ -51,13 +51,13 @@ prose and source evidence regardless of who performed the extraction.
 `brain-search`, `brain-read`, `brain-write`, `raw-source-archive-upload`
 (the application package — research strategy, summary statement, etc.),
 `user-model-query` (your human's blind spots inform what the analysis section
-should call out). Citation stubs are produced separately from paper extraction;
-paper workers or `ingest-pending-papers` can process them once their inputs
+should call out). Citation requests are submitted separately from paper extraction;
+the shared runner can process them once their inputs
 are ready, without restarting the session.
 
 ## Why verbatim, here
 
-Every other ingest skill distills and discards the source text. This one keeps
+This skill preserves
 it. Two reasons. A grant is your human's own writing, and `skills/conventions/quality.md`
 forbids paraphrasing his prose — his voice is a source the brain learns from,
 and paraphrase destroys it. And the grant-writing skills (`grant-plan`,
@@ -75,9 +75,9 @@ clearly separated sections doing different jobs.
 - Every package document is archived to R2; each is a `sources:` entry tagged
   with its `role:`. No binary enters git.
 - Preliminary data propagates to `concept` and `method` pages as evidence.
-- Key citations get stub `paper` pages (or `cited_by` edges on existing pages)
-  — never inline `paper-ingest` runs. Distillation is deferred to
-  `ingest-pending-papers`. Fact-sourcing citations are dropped, not paged.
+- Key citations enter the external paper queue through `paper-ingest enqueue`.
+  Manuscript work is deferred to the runner; fact-only citations are not queued.
+  Existing paper pages can be linked directly from the grant.
 - Images are discarded; figure captions are kept.
 
 ## Reached from the router
@@ -175,11 +175,9 @@ role*, never against a required checklist. Roles seen so far:
      grant. An edge to an *existing* hypothesis is fine; a new one is not.
    - **Methods and concepts** the grant uses or introduces → `method` /
      `concept` pages, created or updated.
-   - **Key citations → stub `paper` pages (do not run `paper-ingest` here).**
-     See Phase 8 for the full procedure. The grant page gets a `## Key
-     citations` section; each cited paper gets a stub page or an updated
-     `cited_by` edge. Full distillation is deferred to
-     `skills/ingest-pending-papers/SKILL.md` or assigned paper workers.
+   - **Key citations → paper queue.** See Phase 8. The grant page gets a
+     `## Key citations` section; submit missing papers through the shared runner
+     without creating stubs or doing manuscript extraction in this context.
    - **Funder → `institution`; program officers → `person`** (notability-gated)
      → chain to `skills/enrich/SKILL.md`.
    - **Key Personnel → `person` pages.** Enumerate the PI, every
@@ -226,59 +224,20 @@ role*, never against a required checklist. Roles seen so far:
      sufficient evidence that the person is Key Personnel on this grant;
      they may be a method-source citation rather than a co-I.
 
-8. **Key citations — stubs and paper handoff.** Follow
-   `skills/conventions/paper-stubs.md` for the shared shape, producer
-   exceptions, citation provenance, and later drain. Prefer isolated paper
-   workers so unbounded extraction does not accumulate inside the grant
-   context. Follow the configured runtime without changing model pins.
+8. **Key citations — paper queue handoff.** Identify references introducing a
+   core method, foundational concept or dataset the grant builds on. References
+   that merely source a fact or statistic do not need ingestion. Extract the
+   actual citation entries from the package bibliography or research strategy;
+   follow `references/docx-and-reingest.md` for bibliography locations in DOCX.
+   Do not invent identities by reconstructing citation numbers from memory.
 
-   **Identify key citations.** A key citation is a reference that introduces a
-   core method, a foundational concept, or a dataset the grant builds on.
-   Citations that merely source a fact or statistic are *dropped*, not paged.
-   This is the same notability bar as before; only the downstream handling
-   changes.
-
-   **Find the full citation text.** Preferred source: a standalone
-   `bibliography` document in the package, if one was dropped — it is the
-   shortest text to re-read. Fallback: the references section of the
-   `research-strategy` document. Extract the full citation entry (authors,
-   year, title, venue, DOI if present) for each key citation. Do *not*
-   parse the entire bibliography — only the key citations identified above.
-   For `.docx` packages whose reference list may not be where the filename
-   promises, apply the verification steps in `references/docx-and-reingest.md`
-   before declaring references absent or requesting a missing bibliography.
-
-   Do *not* try to recover citation entries by matching numbers in the
-   verbatim prose against external CrossRef / PubMed lookups based on
-   inferred context — that path is slow, error-prone, and the citation
-   entries we'd write into the stubs `## Citation` sections would be
-   guesses dressed up as fact. The seed text for `paper-ingest`'s identity
-   resolution needs to be the real entry, not a reconstruction.
-
-   **For each key citation, three cases:**
-
-   - **Existing full paper page** (`needs-ingest` absent or `false`, no
-     `stub` tag). Append `grants/<slug>` to its `cited_by` frontmatter list
-     if not already present. Do not modify anything else on the page.
-
-   - **Existing stub or queued intermediate.** Append `grants/<slug>`
-     to `cited_by`, retain original provenance, and set `needs-ingest: true`
-     even if the stub was below threshold. The grant rule queues every key
-     citation; false alone does not identify a completed paper.
-
-   - **No existing page.** Create a new stub at `papers/<topical-slug>.md`
-     with the page shape under "Stub paper page shape" below. The
-     `needs-ingest: true` flag is set unconditionally — the grant rule.
-
-   **Brain-first dedup before creating a stub.** Search `papers/` by title,
-   author surnames, and DOI (if the citation entry carries one) before
-   creating a new stub. A stub may already exist from a prior grant's
-   ingest, or a full page may exist that the qmd index hasn't yet surfaced.
-   Use both qmd hybrid search *and* `search_files target=content` against
-   `papers/` — the same dedup pitfall documented in Phase 3 applies here.
-
-   **Update the grant page.** Add a `## Key citations` section with one
-   bullet per key citation in the shape under "Page shape" below.
+   Link an existing paper page when available. Submit missing papers as JSONL
+   retrieval leads through `skills/paper-ingest/SKILL.md`, retaining the returned
+   queue IDs. A DOI is useful but not mandatory; include a source URL, PMID or
+   title when needed. Do not create a paper stub, set page queue flags, change
+   existing paper metadata, or require author wiring. Record the citation and
+   why it matters in the grant's `## Key citations` section. The runner handles
+   retrieval, manuscript writing, archives and exact-identifier deduplication.
 
 9. **Connect to the research program.** Read `RESEARCH.md` for the active
    threads and funding context. The analysis must say where this grant lands —
@@ -326,19 +285,18 @@ role*, never against a required checklist. Roles seen so far:
     `## Drafting log` entry for the ingest so a future audit can spot
     silent regressions.
 
-12. **Hand off paper work.** Report the actual stubs created and existing
-    pages updated. The parent may run `ingest-pending-papers` or dispatch
-    paper workers immediately once their inputs are ready, or leave them
-    for the scheduled drain. No session restart is required. If a worker
-    cannot delegate further, return these follow-ups to its parent.
+12. **Hand off paper work.** Report submitted queue IDs and existing linked
+    paper pages. The caller can start/join the runner immediately or leave these
+    ordinary requests for the scheduled drain; neither path rereads the grant.
+
 
 Ingesting a backlog of historical submissions is expected. For more than a
 handful, follow `skills/conventions/test-before-bulk.md`: ingest 3-5, read the output,
 fix the approach, then run the rest in committed batches.
 
 Before declaring completion, run the platform linter on every owned changed
-page (grant, people, projects, institutions, methods/concepts and citation
-stubs). Use exact absolute `--paths` in a shared worktree; `--changed-since`
+page (grant, people, projects, institutions and methods/concepts). Citation
+requests do not create paper files. Use exact absolute `--paths` in a shared worktree; `--changed-since`
 is suitable only when that range contains precisely this operation:
 
 ```bash
@@ -358,16 +316,12 @@ frontmatter spine, the analysis sections, the `## Key citations` bullet
 shape, and the `## Verbatim` section layout with interleaved critique
 callouts.
 
-## Stub paper page shape
+## Paper request shape
 
-Load `skills/conventions/paper-stubs.md` when writing citation stubs; its
-minimal paper shape is canonical. For a new grant-cited stub, use
-`stub_source: grant-ingest`, `needs-ingest: true`, and the verified
-`grants/<grant-slug>` citation in `cited_by`. Retain metadata available in
-the source citation; unresolved fields stay unknown/null. Copy the real
-citation entry into `## Citation` and name the citing grant in provenance.
-An existing stub retains its original `stub_source`; append the grant's
-provenance and queue it. Do not fabricate a PDF/archive pointer.
+Use the JSONL input documented by `skills/paper-ingest/SKILL.md`: available DOI,
+PMID, arXiv ID, source URL and title, with an existing assigned filename when known.
+The grant page retains citation relevance; no paper stub or archive pointer is
+created before the runner produces the manuscript page.
 
 ## Anti-patterns
 
@@ -380,10 +334,10 @@ provenance and queue it. Do not fabricate a PDF/archive pointer.
   brainstorming and literature review, not grant restatement.
 - Hand-maintaining cross-grant synthesis pages — that is `concept-synthesis`'s
   job, run after a batch of grants is in.
-- Ingesting every cited reference — only key citations earn a stub, and even
+- Ingesting every cited reference — only key citations enter the queue, and even
   those are not distilled inline. Fact-sourcing citations are dropped.
 - Accumulating unnecessary paper extraction in the grant context instead
-  of using independent paper workers for a substantial citation batch.
+  of submitting a substantial citation batch to the shared runner.
 - Splitting one grant package into several pages, or filing each package
   document separately.
 - Committing a binary package document into git instead of archiving it to R2.

@@ -356,10 +356,7 @@ def _clean_id(value):
 def check_paper_identifiers(path: Path, fm: dict, report: Report) -> None:
     """Identifier format sanity for paper pages (warn-only).
 
-    Errors of fact — wrong DOI, wrong PMID, truncated authors — need
-    canonical-source verification and live in
-    ``skills/paper-ingest/scripts/verify_ingest.py`` (Phase 10). This check
-    is the cheap structural layer: well-formed identifiers, no placeholder
+    This check covers structure only: well-formed identifiers, no placeholder
     strings, DOI not stored as a URL, pmcid prefixed. A malformed
     identifier silently defeats every downstream dedup query that keys on
     it — that is what makes it worth a warning, not trivia.
@@ -385,7 +382,7 @@ def check_paper_identifiers(path: Path, fm: dict, report: Report) -> None:
             report.warn(
                 path,
                 f"doi `{s}` is not shaped `10.<suffix>` — verify against "
-                f"the canonical record (Phase 1)",
+                f"the source record",
             )
         elif s != s.rstrip("."):
             report.warn(path, f"doi `{s}` has a trailing period")
@@ -403,8 +400,7 @@ def check_paper_identifiers(path: Path, fm: dict, report: Report) -> None:
         elif not s.isdigit():
             report.warn(
                 path,
-                f"pmid `{s}` is not a bare integer — verify against PubMed "
-                f"(Phase 1)",
+                f"pmid `{s}` is not a bare integer — verify against PubMed",
             )
 
     # pmcid: PMC-prefixed
@@ -421,9 +417,7 @@ def check_paper_identifiers(path: Path, fm: dict, report: Report) -> None:
             report.warn(
                 path,
                 f"pmcid `{s}` is not shaped `PMC<number>` — a bare number "
-                f"here is usually a PMID or an article-version integer "
-                f"(the PMCID extraction pitfalls in paper-ingest Phase 4 "
-                f"produce this class)",
+                f"here is usually a PMID or an article-version integer",
             )
 
     # arxiv: bare id, not a URL or DOI
@@ -451,11 +445,8 @@ def check_paper_duplicates(
     """Corpus-level duplicate-identity check for paper pages.
 
     Two papers pages sharing a DOI (or a PMID) are the same real-world
-    object filed twice. The per-ingest dedup search (paper-ingest Phase
-    2) is prose guidance with no mechanical support, so this check is
-    the corpus-level net. Reports the *second and later* occurrences; the
-    first (canonical) page is named in each message so the merge target
-    is visible.
+    object filed twice. Reports the second and later occurrences and
+    names the first page so duplicate identifiers can be corrected.
     """
     seen: dict[tuple[str, str], Path] = {}
     for path, fm in page_data:
@@ -475,8 +466,7 @@ def check_paper_duplicates(
                 report.error(
                     path,
                     f"duplicate `{field}` `{v}` — also on "
-                    f"{first.name} (same real-world paper filed twice; "
-                    f"merge per paper-ingest Phase 2 stub-replacement)",
+                    f"{first.name} (same identifier on multiple paper pages)",
                 )
 
 

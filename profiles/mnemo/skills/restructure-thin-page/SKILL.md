@@ -12,9 +12,16 @@ triggers:
 
 # Restructure thin page — from thin page to useful page
 
-Take a brain page that is not yet pulling its weight — a `paper` page that is
-just a pasted abstract, a `concept` stub, a raw-text dump under a `## Content`
-header — and rewrite it as a structured, durable page.
+Take a brain page that is not yet pulling its weight — a concept stub or a
+raw-text dump under a `## Content` header — and rewrite it as a structured,
+durable page.
+
+## Paper pages
+
+For a paper that needs a new summary, use `paper-ingest refresh` under
+`skills/paper-ingest/SKILL.md`; the runner restores its R2 sources and appends
+full manuscript text. Preserve `## Full manuscript text`. The restructuring
+steps below apply to other page kinds.
 
 > **Conventions:** `skills/conventions/quality.md` (citations, forward linking,
 > verbatim preservation), `skills/conventions/graph-and-links.md` (the edge forms),

@@ -29,11 +29,7 @@ kinds:
     required: [status]
     enums:
       status: [published, preprint, unknown]
-    # Optional free-text original producer; retain legacy/custom labels.
-    # The linter permits extra page fields; optional documents presence, not
-    # a closed vocabulary/type check. Lifecycle: conventions/paper-stubs.md.
-    # Source-backed provenance remains free text; no closed enum or migration.
-    optional: [stub_source, fulltext_source, author_names]
+    optional: [author_names, venue, year, doi, pmid, pmcid, arxiv, biorxiv, volume, issue, pages, article_number]
   method:
     dir: methods
   concept:

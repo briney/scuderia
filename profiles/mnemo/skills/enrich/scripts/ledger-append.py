@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Single-writer ledger append for people/_ledger.yaml (paper-ingest Phase 8, Branch 3).
+"""Single-writer ledger append for people/_ledger.yaml (explicit author maintenance).
 
 Usage: edit PAPER/NEW_BLOCKS below, `write_file` this script to /tmp/, then run
 `python3 /tmp/ledger-append.py` from the brain root — heredocs and multi-line
 `python3 -c` are blocked by tirith, so the script file is the executable form.
 
-Concurrency: parallel paper-ingest workers append to the same ledger, so the
+Concurrency: parallel author-maintenance writers append to the same ledger, so the
 whole read → dedup → candidate-build → validate → publish → verify sequence
 runs under one deterministic lock — a hash of the *resolved* ledger path in
 tempfile.gettempdir(), held with fcntl.flock. POSIX only (the mnemo workflow

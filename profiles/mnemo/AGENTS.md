@@ -35,10 +35,13 @@ checkout. The profile's `skills/RESOLVER.md` routes a request to a skill.
 
 ## Norms
 
-- Paper pages retain only a compact remote `Article archive:` locator. Keep
-  article source material and all publication/completion receipts, object hashes
-  and verification records in the external article archive, never JSON sidecars
-  in the brain. Working and restored copies stay outside the instance.
+- Paper pages contain bibliographic information, a scientific summary,
+  foundational references, the full manuscript text and a compact `Article archive:`
+  locator. PDFs, supplements and standalone extracted-text files persist in R2;
+  working copies and source-bearing agent sessions stay outside the instance and
+  are deleted after successful archiving/completion. Pages are replaceable machine
+  outputs; ingestion does not reconcile old prose or run a summary-review stage.
+  Keep operational status in the external queue, without page-side receipts.
 
 - Skill maintenance follows the bound profile's `conventions/skill-hygiene.md`.
   Scope verification to changed behavior: procedural prose uses read-back;
@@ -46,7 +49,8 @@ checkout. The profile's `skills/RESOLVER.md` routes a request to a skill.
   scenarios, repeated samples, or whole-workflow reruns. Preserve quality
   contracts, operational safety gates, and checks needed by actual behavior changes.
 
-- Never blind-overwrite a file: read current state first; if it was edited
+- Outside replaceable paper output, never blind-overwrite a file: read current
+  state first; if it was edited
   very recently, append or hold rather than clobbering.
 - Close verified work units through `skills/git-ops/SKILL.md`, under the
   instance's declared commit/push authorization. Children return changes to

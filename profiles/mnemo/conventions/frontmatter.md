@@ -59,27 +59,20 @@ author names, independent of graph identity. `authors` remains a list of verifie
 Do not fabricate a person identity to make author counts or reverse edges pass.
 Legacy pages without `author_names` remain readable using `authors`.
 
-A `paper` may also carry queue and provenance fields:
+Fresh ingestion writes source-derived `title`, `author_names`, `venue`, `year`,
+identifiers and publication `status`, with `volume`, `issue`, `pages` or
+`article_number` when available. `authors: []` is valid; person identity work is
+separate. Optional `importance` remains numeric when supplied.
 
-| Field | Meaning |
-|---|---|
-| `needs-ingest` | `true` for queued ingestion work, including a staged manuscript awaiting verified publication; `false` after complete verified ingestion. Below-threshold stubs may also be false, distinguished by their stub tag/body. See `paper-stubs.md` for producer exceptions and the completion transition. |
-| `cited_by` | List of `grants/<slug>` and `papers/<slug>` references that cite this paper. Accumulated by citation producers on stubs. Fresh ingestion rebuilds this derived field from explicit `cites` edges elsewhere; it does not trust malformed legacy entries. Preserve citation relationships and repair inbound links on merges. The paper-side threshold counts distinct citing source pages. |
-| `ingest_attempts` | Integer counter, bumped on each `paper-ingest` failure. |
-| `last_ingest_attempt` | Date of the most recent attempt. |
-| `needs-enrichment` | `true` if the distillation is partial: abstract-only, or from a preprint substituted for an existing published version. A complete preprint with no published twin need not be flagged. Clear only after the required version is fully distilled. The embargo re-check sweep (`skills/paper-ingest/scripts/embargo_recheck.py`) re-tests these pages for newly available full text. |
-| `fulltext_source` | Source-backed provenance label, not a closed enum. Existing common labels include `pmc-xml`, `epmc-pdf`, `biorxiv-jina`, `biorxiv-browser`, `publisher-jina`, `nature-browser`, `wayback`, `paperclip-biorxiv`, `paperclip-arxiv`, `paperclip`, `arxiv-html`, `arxiv-pdf`, `biorxiv-pdf`, `publisher-pdf`, `browser-publisher-html`, `provided-pdf`, and `abstract-only`. Preserve truthful historical labels; record exact source URL/version/representation and retrieval method in the external article package. The helper emits candidate provenance, which must be verified before use; `none` or `unknown` is not an accepted-source label for a completed ingest. `provided-pdf` means user-supplied, not downloaded. |
-| `stub_source` | Free-text original producer. New canonical labels: `paper-ingest`, `grant-ingest`, `literature-sweep`, `literature-dive`; preserve existing legacy/custom labels. Optional on legacy pages; retained on stubs and through merges; fresh ingestion retains old provenance in its external original-page snapshot. Selection by a later producer adds provenance rather than overwriting origin. |
-| `tags: [stub]` | Marks a page that has only frontmatter + a placeholder body. Removed once filled. |
+The page body has Citation, Summary (Context, Approach, Findings, Limitations,
+Analysis), Foundational references, and Full manuscript text. Code appends the
+same extracted text the writer read, with a concise note about text origin or
+transcription. The archive locator points to R2 originals and reusable text.
 
-Read `paper-stubs.md` for the shared minimal shape, producer queue decisions,
-provenance, failure accounting, and completion state.
-
-Stubs are valid `paper` pages — they resolve to a real-world object via their
-citation entry even before DOI resolution — and they accumulate citation
-edges in `cited_by` from any skill that touches them. New ingestion attempt history lives in the external runtime. Fresh pages replace
-legacy summaries and metadata wholesale at the same filename; they have no Ingest
-log. Original snapshots and Git history retain prior annotations and provenance.
+Queue/progress state lives outside the brain. Do not emit `needs-ingest`,
+`needs-enrichment`, `ingest_attempts`, `last_ingest_attempt`, old stub provenance,
+validation receipts or an Ingest log. `cited_by` may exist on other graph work;
+ingestion does not rebuild backlinks or require them for completion.
 
 Other kinds carry the fields their job needs — a `hypothesis` carries its
 evidence edges, a `task` carries a due date. When adding a field, prefer an

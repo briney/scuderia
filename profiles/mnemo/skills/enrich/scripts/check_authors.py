@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pre-write author slug alignment for paper-ingest Phase 8 — the definitive check.
+"""Pre-write author slug alignment for explicit author maintenance.
 
 Greps miss ledger entries two ways (both observed in the wild):
   1. name-order variants  — "Yi Zhou" vs "Zhou Yi" (2026-08-31)

@@ -34,10 +34,10 @@ each capability resolves to once it's set up.
 
 | Capability | Bound to | Notes |
 |---|---|---|
-| `manuscript-to-page` | Native `paper_ingest` from `profiles/mnemo/tools/manuscript_ingest/hermes` | Deploy with tools_root, external runtime_root and Python 3.11+; register only the six fixed operations. Targeted extraction remains operator-only. |
+| `paper-ingestion` | Host-installed `paper-ingest` CLI through the terminal | The host wrapper supplies Python, runner path, external config and credentials. Supports enqueue, run, scoped status, retry and refresh. The existing profile owns chat replies; workers use isolated temporary profiles. |
 | `fetch-url` | Native Hermes HTTP client | Standard; auth handled per-skill where needed |
 | `read-file` / `write-file` / `edit-file` | Native filesystem | Honors the "never blind-overwrite" rule (`SOUL.md` §2) |
-| `spawn-subagent` | `delegate_task` | Subagent inherits the parent's model (see `SOUL.md` §2 carve-out for paper-ingest queue drain) |
+| `spawn-subagent` | `delegate_task` | Subagent inherits the parent's model unless explicitly configured; the paper runner uses its own configured writer |
 | `brain-search` | **qmd** (HTTP MCP server) | Hybrid vector + keyword + reranker; runs as a daemon (see Install) |
 | `brain-read` / `brain-write` | Filesystem via cwd = vault root | `terminal.cwd` / `MESSAGING_CWD` point at the vault |
 | `schedule-job` | `hermes cron` | Cron-cadence strings (`"every 10m"`, `"daily at 7am"`); `--no-agent` for shell-only jobs |

@@ -91,10 +91,9 @@ A slug is lowercase, hyphen-separated, ASCII-only. The per-kind form:
   `esser-moller-2024-explainer`); otherwise a readable topical slug (e.g.
   `shower-idea-germline-affinity-gate`).
 
-The `people/` convention is load-bearing: `paper-ingest`'s author back-link
-phase and `grant-ingest`'s key-personnel resolution both depend on it being
-the *only* slug shape in use. If you find an outlier, normalize it before
-the next ingest — back-links to the wrong shape silently fail to wire.
+The `people/` convention applies to explicit author maintenance and
+`grant-ingest` key-personnel resolution. Paper ingestion keeps source author
+names and does not depend on person slugs or author graph maintenance.
 
 ## Scope boundary
 

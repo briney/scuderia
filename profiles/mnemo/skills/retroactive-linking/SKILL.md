@@ -107,7 +107,7 @@ An inbox packet whose `graph_follow_up` contains
 `author-associations-deferred` owns an additional obligation beyond prose linking.
 Read the complete `author_names`
 and canonical retained author metadata, then use
-`skills/paper-ingest/references/author-ledger-mutation.md` for identity resolution
+`skills/conventions/author-ledger-mutation.md` for identity resolution
 and the existing person/ledger branches. Names or inherited slugs alone are
 not identity evidence. Preserve exact confirmed slugs; retain unresolved source
 names and report their associations as pending, without guessing or merging.
@@ -143,15 +143,9 @@ by the ordinary mention-link gate. Other packets can still finish.
    an absent `methods/` (or other) stub and a real page, link the real page and
    emit a `notable:` entry for the pair.
 
-   For a runtime-managed archived paper, apply paper-side `authors`, typed edges
-   and wikilinks through the guarded amendment flow in
-   `skills/paper-ingest/references/runtime.md`: reconcile the live snapshot and
-   retained annotated draft, stage with `amend_revision` and `base_revision`,
-   then publish. Preserve locators and archive equality; unchanged manuscripts
-   need no new full read or checker call. Verify publication before acknowledging
-   the packet. Publication emits a new packet: process its already-satisfied
-   obligations as verified no-ops, without creating another amendment. Group
-   packets by paper and acknowledge each processed revision explicitly.
+   For paper pages, change only generated prose or graph fields owned by this
+   pass. Preserve `## Full manuscript text` and the archive locator exactly.
+   Do not route link maintenance through ingestion or regenerate the summary.
 5. **Emit the result.** Report per `rem-cycle-contract.md` when run as a phase;
    otherwise report conversationally — what was linked, what was dropped.
 

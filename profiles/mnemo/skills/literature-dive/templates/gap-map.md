@@ -1,6 +1,6 @@
 # Gap Map Template
 
-> Working document for Phase 6.1. Write to `working-docs/gap-map-<topic>.md`.
+> Working document for the informed follow-up search. Write to `working-docs/gap-map-<topic>.md`.
 > Each gap must satisfy: existence (high-confidence gap), addressability
 > (literature likely exists to close it), and meaningfulness (leaving it
 > unfilled means incomplete understanding). No minimum or maximum — zero
@@ -31,7 +31,7 @@ established, but the proposed mechanism B is contested: two ingested
 papers assume it while a third's data are equally consistent with an
 alternative mechanism C that no ingested paper tests directly. The
 review names mechanism B without discussing the competing evidence,
-and no Phase 1 query targeted C's vocabulary.
+and no initial query targeted C's vocabulary.
 
 **Query:** What evidence distinguishes mechanism B from mechanism C in
 <system>? Which predictions of B have been directly tested?

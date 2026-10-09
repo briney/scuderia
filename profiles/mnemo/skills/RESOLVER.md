@@ -100,12 +100,11 @@ Filling the knowledge graph, and keeping it healthy.
 |---|---|
 | Generic "ingest this" — auto-routes to a specialist below | `skills/ingest/SKILL.md` |
 | A scientific paper — peer-reviewed or preprint, any format | `skills/paper-ingest/SKILL.md` |
-| Refresh a paper or restore its archived manuscript | `skills/paper-ingest/SKILL.md` → `references/archive.md`; same manuscript-to-page workflow, no automatic corpus campaign |
-| Refresh a frozen collection of existing paper pages | `skills/ingest-pending-papers/SKILL.md` → `references/corpus-refresh.md`; explicit selection, external ledger, same per-paper workflow |
-| Satellite/ledgerless-vault ingest or erratum-driven result re-attribution — sidecar loaded *after* base `paper-ingest` when a brief names a non-main vault or an erratum reassigns results inside the paper | `skills/paper-ingest-vault-modes/SKILL.md` |
+| Refresh a paper or restore its archived manuscript | `skills/paper-ingest/SKILL.md`; explicit refresh reuses R2 sources |
+| Refresh a frozen collection of existing paper pages | `skills/paper-ingest/SKILL.md`; submit the explicitly selected reading list to the shared runner |
 | A new grant/application package, or material requiring first creation of its grant page | `skills/grant-ingest/SKILL.md` |
 | Review/outcome material only for an existing grant (summary statement, critiques, score notice) | `skills/grant-review-synthesis/SKILL.md` |
-| Drain the paper-ingest queue — fill in stub papers that grant-ingest (or other producers) flagged with `needs-ingest: true` | `skills/ingest-pending-papers/SKILL.md` |
+| Drain the external paper queue — run identifiers submitted by users, discovery skills or citation producers | `skills/ingest-pending-papers/SKILL.md` |
 | A shared link, article, or idea | `skills/idea-ingest/SKILL.md` |
 | A video, podcast, book, repo, or non-paper PDF | `skills/media-ingest/SKILL.md` |
 | A meeting transcript | `skills/meeting-ingestion/SKILL.md` |
@@ -126,7 +125,6 @@ Filling the knowledge graph, and keeping it healthy.
 | Duplicate/merge/split of the identity-keyed kinds + the author ledger — "find duplicate pages", "dedupe the brain", "audit the author ledger", "are these two the same" | `skills/entity-resolution/SKILL.md` |
 | Contradictions + expired facts — "find contradictions", "check consistency", "conflicting claims", "stale facts", "audit the hypothesis graph" | `skills/consistency-check/SKILL.md` |
 | Concept-thesis ripeness — "refresh the concepts", "which concepts outran their thesis"; in the scheduled rem-cycle (phase 5b) a detection-only pass that emits `notable:` signals and never drafts, while standalone it is explicitly authorized to draft the refreshed Thesis in conversation with your human | `skills/concept-refresh/SKILL.md` |
-| PMC XML parse failure or repair — "PMC XML ParseError", "efetch XML parsing", "PMC XML entity fixing"; conditional companion loaded by `paper-ingest` when XML breaks | `skills/pmc-xml-tools/SKILL.md` |
 | Semantic literature search beyond keyword templates — "semantic literature search", "keyword search missed papers"; Paperclip CLI reference companion for the retrieval skills | `skills/paperclip-search/SKILL.md` |
 
 ### Reference-corpus cluster
@@ -214,7 +212,7 @@ two audit skills.
 - `skills/conventions/brain-first.md` — check the brain before going external
 - `skills/conventions/quality.md` — citations, forward-only linking, the notability gate
 - `skills/conventions/author-ledger.md` — `people/_ledger.yaml`; paper-author page creation is threshold-gated, not judgment-gated
-- `skills/conventions/paper-stubs.md` — shared stub shape, producer exceptions, citation provenance, and queue completion
+- `skills/conventions/paper-stubs.md` — shared request shape and external queue behavior
 - `skills/conventions/rem-cycle-contract.md` — the rem-cycle phase interface: structured phase result, the binary commit gate, run mode, protected classes
 - `skills/conventions/test-before-bulk.md` — never batch without testing one first
 - `skills/conventions/skill-hygiene.md` — the eval contract, no-regression law, and change-scoped verification; governs skill maintenance
@@ -243,9 +241,9 @@ When multiple skills could match:
    a concept page. "What's new" → `literature-research`; "comprehensive deep
    dive with synthesis" → `literature-dive`.
 6. `paper-ingest` is per-paper (one DOI, one PDF, one link); `ingest-pending-papers`
-   is the queue drainer that runs many `paper-ingest` invocations in
-   succession against pre-created stubs. One paper to ingest → `paper-ingest`;
-   "process the stubs grant-ingest left behind" → `ingest-pending-papers`.
+   drains the same external queue for many requested papers. One paper to ingest
+   → `paper-ingest`; "process queued grant citations" → `ingest-pending-papers`.
+   Both use the same runner; Telegram messages retain the existing profile route.
 7. **The four "what does the brain know about X" skills.** They differ on
    *source*, *output*, and *durability*:
    - `query` — answers conversationally from the brain, files nothing.

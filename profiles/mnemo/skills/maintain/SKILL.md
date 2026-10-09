@@ -126,14 +126,12 @@ Tag drift — `mab` vs `monoclonal-antibody`, `lm` vs `language-model`.
 
 ### Pending-ingest & unknown-status backlog (detect-only)
 
-Count papers with `needs-ingest: true` as queued ingest work: citation-only
-stubs or PAGE_READY bodies awaiting parent verification/wiring. The existing
-`pending_stubs` metric retains this queue count; do not infer body absence
-from the flag. Count `status: unknown` separately. Follow
-`skills/conventions/paper-stubs.md` for the lifecycle. Completion belongs to
-the drain/ingestion parent, not maintenance; it may need external retrieval
-or only remaining shared wiring. Here, count and report only: never fetch,
-fill, or clear the queue flag to make the backlog smaller.
+Read `paper-ingest status` for pending manuscript, download or archive work.
+Report these counts separately from page health; do not recreate queue state from
+paper frontmatter or declare an ingestion complete from a maintenance pass.
+Count `status: unknown` as unresolved publication metadata. Completed full-text
+pages remain useful while a PDF or supplement is pending. Maintenance does not
+run a scientific summary review, retry model work or remove manuscript text.
 
 ### Importance recompute
 

@@ -1,17 +1,13 @@
-# Convention: bioRxiv / medRxiv retrieval
+# Convention: preprint retrieval
 
-Before fetching a bioRxiv/medRxiv preprint, load
-`skills/paper-ingest/references/preprint-conference-retrieval.md`. That is the
-canonical metadata, version, published-twin, and alternate-source procedure;
-`paper-ingest` Phase 4 owns acceptance and source-closure requirements.
+Submit the preprint DOI, URL or arXiv identifier through `paper-ingest`. The
+runner obtains the manuscript PDF and advertised supplements, preferring complete
+publisher-provided text for the same version when available. Browser interaction
+is available when direct downloads fail. Resolve version and publication status
+from the primary source; do not silently substitute a different manuscript.
 
-Resolve metadata separately from full text, using the full DOI and selected
-version. Try the actual publisher/repository PDF links; historical Cloudflare
-403s are route observations, not a permanent prohibition on direct retrieval.
-EPMC PPR links, authorized browser access, and supplied PDFs are conditional
-alternatives. Inspect actual API fields and content rather than assuming a
-particular response means complete text. A published-version substitution retains `needs-enrichment: true`. Missing
-essential full text is an access outcome; an abstract alone does not establish
-completed manuscript ingestion.
-
-A worker brief points to this owner instead of repeating a competing ladder.
+An abstract alone does not complete ingestion. Complete manuscript text permits a
+page while an unavailable PDF or supplement remains recorded as retrieval work.
+Source files and reusable text persist in R2, with local copies removed after
+successful archiving. No additional metadata-agreement or source-acceptance phase
+is required by this convention.

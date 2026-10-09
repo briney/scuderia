@@ -59,13 +59,13 @@ lookups when warranted — PubMed for publications, institutional sites).
   Existing page → UPDATE. New subject → apply `quality.md`'s notability gate.
   Collaborators, grant personnel and research-relevant institutions have their
   own source-backed roles; incidental author mentions do not bypass the ledger.
-- **Ledger promotion:** the paper-ingestion parent supplies the fixed slug and
+- **Ledger promotion:** the author-maintenance primary supplies the fixed slug and
   seed (`name`, `orcid`, `affiliations`, `citations`) after the threshold in
   `author-ledger.md` fires, or after an explicit human override. Do not reapply
   the judgment gate. An existing ledger entry does not prove it is below
   threshold; inspect its verified citations and the caller's authorization.
 
-For promotion, load `skills/paper-ingest/references/author-ledger-mutation.md`
+For promotion, load `skills/conventions/author-ledger-mutation.md`
 and perform this operation under the parent's exclusive mutation ownership:
 
 1. Verify the source entry and identity against the cited papers and any
@@ -128,7 +128,7 @@ external research fills the gap.
    people (e.g. `setliff-ian`, `de-carvalho-renan` — particles stay with
    the surname token), readable short form for institutions. Never use
    `<firstname-surname>` for a person; the back-link wiring in
-   `paper-ingest` and `grant-ingest` depends on surname-first. For a
+   `grant-ingest` depends on surname-first. For a
    promote-from-ledger call, the verified slug from the promotion
    operation arrives pre-fixed — use it as-is.
 2. Set the shared frontmatter spine and per-kind fields (`skills/conventions/frontmatter.md`).
@@ -163,7 +163,7 @@ section; inbound edges are derived (`skills/conventions/graph-and-links.md`).
 
 ## Close out with the parent
 
-A chained enrich (from `paper-ingest`, `grant-ingest`, `academic-verify`, or any
+A chained enrich (from `grant-ingest`, `academic-verify`, or any
 other parent that owns a ledger pass or a batch) reports back to that parent:
 the exact paths created or updated, the verification results (read-back,
 scoped lint), and — for a ledger promotion — the signal that the parent must
