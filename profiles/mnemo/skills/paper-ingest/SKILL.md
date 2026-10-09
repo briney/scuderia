@@ -33,8 +33,11 @@ execution, extraction, scientific writing, foundational references, R2 and clean
    do not run a separate metadata-validation phase. Do not create a stub page.
 2. Run `paper-ingest enqueue --next <input.jsonl>` and retain the returned queue IDs.
    Run `paper-ingest run --workers 4` as a background terminal process so the
-   conversation remains responsive. If a runner already owns the queue, use it;
-   new requests are visible to that runner. Four is a starting setting, not a cap.
+   conversation remains responsive. If a runner already owns the queue, the
+   command reports that and exits successfully; that runner sees new requests.
+   Follow the returned IDs with `status` even when this launch command exits:
+   its exit does not mean ingestion has finished. Do not resubmit the paper just
+   because another runner is active. Four is a starting setting, not a cap.
    Interactive requests take the next free slot ahead of background rebuild work;
    they start/join work now rather than waiting for the daily cron.
 3. Read `paper-ingest status <id> ...` for this request. Report the resulting page
