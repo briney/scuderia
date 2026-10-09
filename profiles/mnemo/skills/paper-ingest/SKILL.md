@@ -40,7 +40,9 @@ execution, extraction, scientific writing, foundational references, R2 and clean
 3. Read `paper-ingest status <id> ...` for this request. Report the resulting page
    paths and specific missing files or failed operations in the originating
    conversation. A useful page may exist while an original download remains
-   pending. Do not wait for the whole background queue or a citation tree.
+   pending. Keep status checks responsive; do not use multi-minute foreground
+   sleeps that delay noticing a finished page. Do not wait for the whole
+   background queue or a citation tree.
 4. Use `paper-ingest retry <identifier-or-id>` for unfinished work after its cause
    is resolved. Use `paper-ingest refresh <identifier-or-id>` only for a requested
    fresh summary from archived sources, then start/join the runner again.
