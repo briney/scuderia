@@ -60,7 +60,8 @@ opportunity, this skill **defers** (see Dedupe).
   matched." Most hits do not clear it. Silence is an acceptable — expected — result.
 - **Stateful dedupe.** Diff on stable opportunity IDs (`skills/conventions/funding-sources.md`).
   A surfaced opportunity is added to `seen-ids` and never re-pitched.
-- **Read-only against the brain.** The sweep writes only `FUNDING-PROFILE.md` state.
+- **Read-only against the brain.** The sweep writes only `FUNDING-PROFILE.md` state
+  (and its `seen-ids-file` sidecar when configured).
   When a call clears the bar it flags "→ worth a grant-plan" and your human decides;
   opening the engagement is `grant-plan`, a separate skill and a separate decision.
 - **Honest source tiers.** Tier 1 (federal APIs) is reliable; Tier 2 (named
@@ -162,7 +163,10 @@ For any **foundation** hit (Tier 2 or Tier 3), consult Block C before surfacing:
 
 1. **Read the profile.** Read `FUNDING-PROFILE.md` — funding areas (Block A),
    eligibility facts (B), indirect table (C), negative constraints (D), named
-   foundations (E), and `state` (last-swept, seen-ids). Build query terms from Block A.
+   foundations (E), and `state` (`last-swept`, plus `seen-ids-file` if set,
+   otherwise inline `seen-ids`). Build query terms from Block A. When
+   `seen-ids-file` is set, read/query that sidecar file (e.g. via Python/grep)
+   rather than storing thousands of historical IDs inline in `FUNDING-PROFILE.md`.
 
 2. **Sweep the tiers.** Tier 1 (federal APIs, per `skills/conventions/funding-sources.md`),
    then Tier 2 (named foundations), then Tier 3 (general net). Bound Tier 1 to the
@@ -180,10 +184,11 @@ For any **foundation** hit (Tier 2 or Tier 3), consult Block C before surfacing:
 
 5. **Update state — carefully.** Re-read `FUNDING-PROFILE.md` immediately before
    writing (your human may have hand-edited during the run — never blind-overwrite,
-   `SOUL.md` §2). Append all surfaced and auto-dropped IDs to `seen-ids`; set
-   `last-swept` to today; write the ranked shortlist to `last-surfaced` (date +
-   items) so `briefing` can read it without re-running the sweep. On a quiet sweep,
-   set `last-swept`, leave `seen-ids` unchanged if nothing new was seen, and set
+   `SOUL.md` §2). Append all surfaced and auto-dropped IDs to the `seen-ids-file`
+   sidecar when configured (or inline `seen-ids` otherwise); set `last-swept` to
+   today; write the ranked shortlist to `last-surfaced` (date + items) so
+   `briefing` can read it without re-running the sweep. On a quiet sweep, set
+   `last-swept`, leave `seen-ids` unchanged if nothing new was seen, and set
    `last-surfaced.items: []` with today's date — an explicit "swept, nothing surfaced."
 
 ## The weekly profile regeneration (Block A) — gated
@@ -228,9 +233,9 @@ opens no engagement.
 
 **One driver owns state.** funding-sweep is stateful (`seen-ids`), so exactly one
 process may run it per cycle — otherwise the first run consumes the new hits into
-`seen-ids` and the second returns empty. The **daily cron is the sole driver.** It
-runs the sweep, updates `seen-ids` / `last-swept`, and writes the shortlist to
-`last-surfaced`.
+`seen-ids` and the second returns empty. The **scheduled cron is the sole driver.** It
+runs the sweep, updates `seen-ids` (in `seen-ids-file` when configured) / `last-swept`,
+and writes the shortlist to `last-surfaced`.
 
 **`briefing` reads, never re-runs.** Unlike `literature-sweep` (stateless, spawned
 by briefing), funding-sweep follows the `monitor-the-situation` pattern: `briefing`
@@ -261,8 +266,9 @@ opportunity ("ingest this as a funding opportunity"), the ingest pattern is:
    say plainly in the body when no funding is attached.
 3. Create or update the funder's `institution` page, linking the new grant
    page; fold the funding source's announcement timeline there.
-4. Add the opportunity ID to `seen-ids` in `FUNDING-PROFILE.md` with a
-   comment pointing at the grant page, so the sweep never re-pitches it.
+4. Add the opportunity ID to `seen-ids` (in `seen-ids-file` when configured,
+   otherwise in `FUNDING-PROFILE.md`) with a comment pointing at the grant page,
+   so the sweep never re-pitches it.
 5. Run the frontmatter linter and commit.
 
 ## Anti-patterns
