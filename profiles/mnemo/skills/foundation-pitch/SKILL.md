@@ -2,7 +2,7 @@
 name: foundation-pitch
 description: Use when shaping an idea for foundation funding or writing a document for a foundation or donor audience.
 triggers:
-  - Bryan brings a blue-sky idea to develop for foundation or philanthropic funding
+  - your human brings a blue-sky idea to develop for foundation or philanthropic funding
   - draft, edit, or refine any document aimed at a foundation, donor, or development office
   - assess what a project needs to become a strong foundation candidate
 ---
@@ -26,7 +26,7 @@ and history — lives in the brain at `concepts/foundation-ready-projects.md`.
 This skill covers the craft; that page holds the live state.
 
 > Prose in any produced document is governed by `STYLE.md`. The
-> writing-as-Bryan audit (tell counter plus read-back) runs before
+> writing-in-your-human's-voice audit (tell counter plus read-back) runs before
 > anything leaves.
 
 ## Part 1 — What foundations fund
@@ -60,7 +60,7 @@ claim; a structural reason it can succeed is not.
 
 ### Shaping an idea toward these properties
 
-Bryan arrives with the idea. The job is to find the version of it that
+Your human arrives with the idea. The job is to find the version of it that
 has these properties, working outward from what the idea already is:
 
 - **Start from the end state.** What exists when the project is done
@@ -144,7 +144,7 @@ flaws. Write for that reader.
 ## Part 3 — Process
 
 1. **Shape the idea first** (Part 1). Agree on the headline end state
-   and the one-sentence version with Bryan before drafting anything.
+   and the one-sentence version with your human before drafting anything.
 2. **Let the funder's ask set the format.** Length, structure, and
    required sections come from the solicitation or the contact's stated
    ask — never assumed. When no format is stated, a short concept note
@@ -178,3 +178,15 @@ flaws. Write for that reader.
 - **Scale superlatives.** Ranking claims that dare the reader to check.
 - **Ambition without the floor.** A world-changing claim with no
   structural why-us behind it.
+- **Derivative framing across concurrent proposals.** When the same platform
+  supports proposals circulating at the same time, give each its own funded
+  objective and identity. Establish shared scientific capability without
+  importing another proposal's name or presenting the new request as its
+  reduced-budget version. Keep general computational capability separate from
+  a commitment to exhaustive mapping or resource construction when the award
+  is intended to fund experimental validation.
+- **Letting an example define the program.** For a proposal about a broad
+  scientific capability, organize the work around generalizable questions or
+  tasks. Keep named targets brief unless a target-specific program is intended;
+  repeated emphasis on one family can make a multi-year proposal read as a
+  narrow pilot.

@@ -20,7 +20,7 @@ triggers:
 > rem-drain phase-0 job is deleted, and the rem-cycle runs a binary commit gate
 > (phases commit what adds value, drop the rest — no proposals, no drain). The
 > body below is preserved as the historical record of how the queue worked. If
-> Bryan asks "what's in the review queue," the answer is: nothing, ever again —
+> your human asks "what's in the review queue," the answer is: nothing, ever again —
 > see `rem-cycle-contract.md` § The binary gate.
 
 # queue-drain — the queue gets a drain (historical)

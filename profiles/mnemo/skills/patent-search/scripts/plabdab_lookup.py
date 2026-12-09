@@ -57,7 +57,7 @@ def resolve_patents(accessions):
         return {}
     params = {"db": "protein", "id": ",".join(accessions), "rettype": "gb",
               "retmode": "text", "tool": "patent-search-skill",
-              "email": "atticus@localhost"}
+              "email": os.environ.get("NCBI_EMAIL", "mnemo@localhost")}
     url = EFETCH + "?" + urllib.parse.urlencode(params)
     with urllib.request.urlopen(url, timeout=120) as resp:
         text = resp.read().decode("utf-8", "replace")

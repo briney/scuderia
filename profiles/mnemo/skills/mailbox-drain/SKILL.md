@@ -1,7 +1,7 @@
 ---
 name: mailbox-drain
 description: >
-  Drain the feed decisions mailbox — apply Bryan's phone-tapped decisions
+  Drain the feed decisions mailbox — apply your human's phone-tapped decisions
   (dismiss / snooze) with apply-time validation. Runs at regular intervals.
   Superseded and unappliable decisions surface visibly — never silently
   dropped. (The approve/reject path died with the rem-cycle review-queue
@@ -16,7 +16,7 @@ triggers:
 
 The decisions mailbox is the only place information ever lives outside the
 brain, and only transiently (card contract §2). This skill keeps that window
-short and observable. Bryan taps dismiss/snooze on the feed; the decisions
+short and observable. Your human taps dismiss/snooze on the feed; the decisions
 land in the D1 mailbox; this skill applies them against **current** brain
 state and acks them.
 

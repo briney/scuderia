@@ -147,7 +147,7 @@ institutional block page: it resolves via CNAME chain to the institution's block
 the "hostname mismatch." Public resolvers (1.1.1.1, 8.8.8.8) are also walled off
 (queries time out), so you can't escape by switching resolvers. The machine's
 resolver is Tailscale MagicDNS (100.100.100.100) falling back to the institution's
-resolvers (172.29.40.10/.9).
+internal DNS resolvers.
 
 **The block is DNS-only — the IPs are reachable.** Confirm with a resolve
 override: `curl --resolve api.telegram.org:443:149.154.167.220 https://api.telegram.org/`

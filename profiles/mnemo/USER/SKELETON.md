@@ -2,7 +2,7 @@
 
 > This is the **generic skeleton** for the user model. It is **not** the
 > user model itself. At setup, copy this file to `USER/<name>.md` (the
-> name is the human's given name, e.g. `USER/bryan.md`), fill it in, and
+> name is the human's given name, e.g. `USER/alex.md`), fill it in, and
 > leave the skeleton pristine for reference. The mind loads `USER/<name>.md`
 > on every session alongside `SOUL.md`; the skeleton is never loaded.
 >

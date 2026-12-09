@@ -18,7 +18,7 @@ The brain has a third content layer beyond graph pages (`concepts/`, `papers/`,
 ...) and ephemeral `working-docs/`: **`references/`** — durable, structured,
 consulted-not-authored corpora that inform the research program but are NOT part
 of the knowledge graph (no frontmatter, no wikilinks, no QMD indexing). Use
-this skill whenever Bryan asks to *build* a new corpus: "a reference containing
+this skill whenever your human asks to *build* a new corpus: "a reference containing
 every X", "a structured dataset of Y", "a compendium of Z".
 
 Existing corpora (follow their anatomy as the proven pattern):
@@ -52,7 +52,7 @@ references/<name>/
 Then register the corpus in `references/README.md` (add a row to the registry
 table: name / purpose / status / last-updated).
 
-## The governing decisions to lock with Bryan FIRST (fork-gate)
+## The governing decisions to lock with your human FIRST (fork-gate)
 
 The anatomy is fixed, but a new corpus always has genuine schema forks that
 change every file downstream. Surface them as 2–4 explicit options and get a
@@ -77,9 +77,9 @@ The two forks that recur:
    roster or the facts — reuse them; don't re-derive. (The virus-families roster
    was seeded from `target-prioritization`'s 148-virus inventory; the
    astroviridae profile was distilled from `concepts/astrovirus-replication-lifecycle`.)
-2. **Write the anchors** — README, master.md, templates. Review with Bryan.
+2. **Write the anchors** — README, master.md, templates. Review with your human.
 3. **Pilot batch of ~3 records** spanning the maturity range (one well-trodden,
-   one mid, one sparse/field-relevant). Bryan reviews the *shape* of the pilot
+   one mid, one sparse/field-relevant). Your human reviews the *shape* of the pilot
    pages before any scale.
 4. **Full sweep**, delegated in batches (see `batch-drain` for the wave pattern),
    ICTV/registry names verified, indexes regenerated from canonical records,
