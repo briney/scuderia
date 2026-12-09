@@ -71,6 +71,66 @@ A missing full manuscript stays pending, and does not become an abstract summary
 
 The supervising agent owns Git closeout under `skills/git-ops/SKILL.md` and the
 instance's authorization. Close completed owned paths in coherent groups with the
-required frontmatter lint. Workers do no Git operations; a failed push does not
-repeat ingestion. Reply normally in the originating chat; the runner is not a
-Telegram bot or a replacement profile.
+required frontmatter lint (`lint-frontmatter.py --instance <vault> --paths <page>`).
+Workers do no Git operations; a failed push does not repeat ingestion. Reply
+normally in the originating chat; the runner is not a Telegram bot or a
+replacement profile.
+
+## Queue operations and diagnostics
+
+- **Enqueue vs. run separation:** run `paper-ingest enqueue --next <input.jsonl>`
+  in the foreground to capture returned queue IDs, then launch
+  `paper-ingest run --workers 4` as a separate detached/background process
+  anchored at the vault root (not a transient scratch subdir). Never chain
+  `enqueue && run` in one background command — a benign nonzero exit from an
+  already-active runner looks like a failed enqueue. Never run `paper-ingest run`
+  in a short foreground shell that will kill in-flight workers on timeout.
+- **Duplicate-aware IDs and full-ID pre-checks:** `enqueue` returns an existing
+  ID when the identifier was already submitted; run `status <id>` and report the
+  existing page rather than resubmitting. When checking the vault first ("ingest
+  if not already ingested"), search for the full structural identifier (full DOI,
+  dated bioRxiv path, or arXiv ID), never a bare numeric suffix. Rewrite GitHub
+  `blob/...` PDF links to `raw/refs/heads/...` before enqueueing.
+- **Status vocabulary and non-gaps:**
+  - `pending` with `page:` set, an R2 `archive:` locator, `complete_text: true`,
+    and a missing-list containing only redundant same-version wrappers (HTML
+    landing page, `source.xml`, abstract tab, no-LaTeXML arXiv HTML) or an
+    not-yet-indexed preprint DOI means the page is DONE — commit normally and
+    report remaining wrapper/metadata non-gaps accurately.
+  - `running` with no phase durations and an idle workspace across polls means a
+    suspected orphan; verify `ps aux | grep -c '[i]ngest.py'` before relaunching
+    a single runner. Never glob all of `work/` (it holds thousands of workspaces).
+  - Avoid piping `status` into an interpreter (`status <id> | python3 -c`) in
+    unattended calls; redirect to a scratch file and read it instead. Keep
+    `paper-ingest retry <id>` as a standalone call.
+- **Browser rescue:** when a genuine manuscript PDF or supplement gap hits a
+  Cloudflare wall or bioRxiv 429, follow
+  `references/browser-rescue-cloudflare-429.md`. For JS-gated funder portals
+  (which route to `grant` pages per `funding-sweep`, not the paper queue), see
+  `references/extracting-js-gated-attachments.md`.
+- **No-op / concurrent-index closeout:** check `git status <page>` before
+  staging — if an already-committed page is unchanged (e.g., an archive-only
+  retry), report the outcome without an empty commit. If another writer holds
+  staged entries in the shared index, commit by pathspec (`git commit <page>`)
+  and verify `git show --stat HEAD` before pushing.
+
+## Reporting back to your human
+
+An ingest reply is a scientific delivery, not just a status ping. After
+committing, read the page's Summary/Findings/Limitations/Analysis sections and
+deliver, in order:
+
+1. **Bibliographic facts:** title, lead authors, venue/version, posting date,
+   and one-line file/commit/push outcome (naming any rescued sources or pending
+   non-gaps).
+2. **What it is:** the method or claim in concrete numbers (parameters, dataset
+   sizes, effect sizes, benchmarks).
+3. **Why it matters to active threads:** consult `RESEARCH.md` and recent pages
+   to name the specific threads touched and position the paper against prior
+   pages or evidentiary sequences.
+4. **Caveats:** demonstrated vs. inferred claims, failure regimes, and key
+   limitations. Place methodological caveats up front for fully in-silico
+   evaluation loops (correlated learned bias), retrospective date-gated agent
+   evals (pretraining contamination), vendor technical reports (author-selected
+   benchmarks), and review/perspective pieces (synthesis, not new data). For a
+   new version in a versioned report series, report the delta against v1.
