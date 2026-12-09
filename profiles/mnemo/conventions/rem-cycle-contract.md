@@ -14,8 +14,7 @@ contract governs the *scheduled* path.
 
 > **Conventions:** `graph-and-links.md` (forward-only edges, derived backlinks),
 > `importance-scoring.md` (the salience score this cycle refreshes, never
-> use-decays), `author-ledger.md` (the ledger this cycle must validate before
-> writing), `quality.md` (cite-or-flag, the notability gate). Character:
+> use-decays), `quality.md` (cite-or-flag, the notability gate). Character:
 > `SOUL.md` (the inviolable spine — cite-or-flag, no fabricated confidence).
 
 ## The binary gate (2026-08-15 — replaces the two commit tiers and the queue)
@@ -206,7 +205,7 @@ sections via `git diff` on the phase's commit.
   target; **never hand-write a backlink**.
 - **Protected from mutation.** `USER/<name>.md` is human-owned — never write
   it. `SOUL.md` / `STYLE.md` / `RESEARCH.md` are not graph pages and are out
-  of scope. `people/_ledger.yaml` writes follow the ledger discipline only.
+  of scope.
 - **Protected from decay.** Never lower the importance of a page tagged
   `seminal` / `key-citation` (or pinned / identity) — skip and count. Salience
   is signal-based, never use-based forgetting.

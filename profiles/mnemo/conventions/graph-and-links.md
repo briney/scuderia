@@ -33,19 +33,16 @@ needs to be queryable — not just the fact that two pages are related.
 ## Authorship is a verified typed relationship
 
 A paper's complete ordered `author_names` comes from the source. Its `authors`
-contains independently verified `people/<slug>` associations, possibly empty or
-partial while matching is deferred. A person's `author_on` and the author ledger's
-citations represent the reverse relationship. Ordinary manuscript ingestion queues
-missing associations/edges through its propagation event; graph maintenance resolves
-identity and updates both sides later. No name-only merge or person creation is
-required to publish the scientific page. Existing valid relationships elsewhere
+contains independently verified `people/<slug>` associations for curated person
+pages (commonly empty on freshly ingested papers). A curated person page's
+`author_on` represents the reverse relationship. No person creation is required
+to publish a scientific paper page. Existing valid relationships elsewhere
 remain intact when an old summary is replaced.
 
-For authors without a `people/` page, the `author_on:` edge is not written
-— there is nothing to write it to. The authorship signal is instead
-accumulated in `people/_ledger.yaml` (`author-ledger.md`), and the typed
-edge materializes when the ledger entry crosses the promotion threshold
-and a page is created.
+For authors without a `people/` page, no `author_on:` edge or YAML ledger entry
+is maintained — `author_names` remains searchable across the corpus, and
+`skills/enrich/scripts/author_candidates.py` derives recurring unpaged authors
+on demand when deciding who earns a curated `people/` page (`author-ledger.md`).
 
 ## The synthesis-layer edges
 

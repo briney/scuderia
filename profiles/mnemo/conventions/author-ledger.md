@@ -1,4 +1,24 @@
-# Convention: the author ledger
+# Convention: the author ledger (retired — replaced by derived discovery)
+
+> **Status (2026-12-09): `people/_ledger.yaml` is retired.**
+> Paper ingestion records complete `author_names` in frontmatter on every paper
+> and leaves `authors: []` unless a curated `people/<slug>.md` page is linked.
+> Maintaining a separate multi-megabyte YAML staging ledger in git created
+> chronic lint and entity-resolution churn without adding searchability beyond
+> `author_names`.
+>
+> **Current contract:**
+> - `people/` pages are hand-curated profiles created via `enrich` for
+>   collaborators, lab members, program officers, key PIs, and recurring figures.
+> - Every paper carries full `author_names` in frontmatter (searchable via QMD
+>   and grep).
+> - To discover unpaged authors appearing across ≥5 papers (with first/last-author
+>   counts), run the derived script on demand:
+>   `python3 skills/enrich/scripts/author_candidates.py --instance <brain> --min-papers 5`
+> - `schema.yaml` no longer declares a `ledger:` block; instances should not
+>   maintain `people/_ledger.yaml`.
+>
+> The historical design rationale below is retained for context only.
 
 A `people/` page is a curated profile, not a graph artifact. Paper ingestion
 records every source author in `author_names`; independently verified identities

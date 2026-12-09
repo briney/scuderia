@@ -2,7 +2,7 @@
 #
 # This file is the profile's declaration of its brain contract: the page kinds,
 # their directories, the shared frontmatter spine, per-kind required fields and
-# enums, link-shaped fields, and the author-ledger contract. The prose source of
+# enums, and link-shaped fields. The prose source of
 # record is conventions/frontmatter.md; this file is what tools read
 # (core/tools/lint-frontmatter.py, setup/scuderia doctor).
 #
@@ -83,16 +83,6 @@ link_fields: [links, authors, cited_by, cites, supports, refutes,
 
 # Slug shape: lowercase, hyphen-separated, ASCII-only.
 slug_pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
-
-# The author ledger (conventions/author-ledger.md): paper authors who do not
-# (yet) earn a people/ page. A `people/<slug>` ref that hits a page OR a
-# ledger entry is not an orphan.
-ledger:
-  path: people/_ledger.yaml
-  ref_prefix: people/
-  entry_required: [slug, name, citations]
-  entry_optional: [orcid, affiliations]
-  citation_prefix: papers/
 
 # Skill frontmatter contract (skills/skill-creator/SKILL.md).
 skills:

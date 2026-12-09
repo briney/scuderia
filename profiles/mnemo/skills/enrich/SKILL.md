@@ -9,15 +9,15 @@ triggers:
   - "look up this lab"
   - "a new collaborator or funder is mentioned"
 eval_contract:
-  goal: Turn a named person or institution into a brain page with real, cited content, gated correctly by how it arrived and scaled to its importance.
+  goal: Turn a named person or institution into a brain page with real, cited content, curated cleanly and scaled to its importance.
   dimensions:
-    - "GATING — ledger-promoted authors page deterministically; every other entity passes the judgment gate"
-    - "LEDGER DISCIPLINE — paper authors below threshold stay in the ledger; page-or-entry, never both"
+    - "GATING — only research-relevant people/institutions (or derived recurring-author candidates approved for paging) earn pages"
+    - "IDENTITY — verify ORCID, affiliations, and paper matches before linking `author_on:`; never merge distinct people by name alone"
     - "PROVENANCE — every substantive fact is cited or flagged; the human's own assessments are never overwritten"
     - "TIERING — effort matches the entity's load-bearingness"
   hard_fails:
-    - Creating a paper-author page without a satisfied promotion condition or explicit human override, or racing another writer's ledger pass.
-    - Leaving a promoted author's source ledger entry in place, or writing the page without `author_on:` from `citations:`.
+    - Creating a thin stub page merely to resolve an unpaged middle-author mention.
+    - Merging distinct people without verified identity evidence.
     - Overwriting your human's own words with external boilerplate.
 ---
 
@@ -34,7 +34,7 @@ how the work connects.
 > `skills/conventions/quality.md` (citations, forward linking, the notability gate),
 > `skills/conventions/graph-and-links.md` (the edge forms),
 > `skills/conventions/importance-scoring.md` (the salience score),
-> `skills/conventions/author-ledger.md` (promotion path from `people/_ledger.yaml`),
+> `skills/conventions/author-ledger.md` (curated `people/` policy and derived recurring-author discovery),
 > `skills/conventions/capabilities.md` (the harness contract).
 
 ## Capabilities
@@ -55,40 +55,24 @@ lookups when warranted — PubMed for publications, institutional sites).
 ## Entry and identity
 
 - **Normal enrichment:** identify whether the subject is a person or institution;
-  search existing pages and, for paper authors, the ledger before going external.
-  Existing page → UPDATE. New subject → apply `quality.md`'s notability gate.
-  Collaborators, grant personnel and research-relevant institutions have their
-  own source-backed roles; incidental author mentions do not bypass the ledger.
-- **Ledger promotion:** the author-maintenance primary supplies the fixed slug and
-  seed (`name`, `orcid`, `affiliations`, `citations`) after the threshold in
-  `author-ledger.md` fires, or after an explicit human override. Do not reapply
-  the judgment gate. An existing ledger entry does not prove it is below
-  threshold; inspect its verified citations and the caller's authorization.
-
-For promotion, load `skills/conventions/author-ledger-mutation.md`
-and perform this operation under the parent's exclusive mutation ownership:
-
-1. Verify the source entry and identity against the cited papers and any
-   available ORCID, name variants, and affiliations. Each citation must really
-   name this author; count alone is not identity evidence. Keep the verified
-   incumbent slug; conflicts return to the parent for resolution, not re-slugging.
-2. Recheck the ledger and exact person-page path immediately before writing.
-   If another writer owns the pass, hold. If the page now exists, verify the
-   same identity and UPDATE, unioning verified authorship without losing its
-   existing content. Otherwise gather and CREATE as below.
-3. Carry every verified ledger citation into `author_on:` and preserve supplied
-   ORCID/affiliation evidence. Read back its YAML, source claims and complete
-   `author_on:` list; return its exact path, slug and outstanding obligations.
-4. The parent verifies the page and removes only the source ledger entry using
-   the shared mutation procedure, then reads back the transition and unrelated
-   entries. Run scoped frontmatter lint on the page and ledger after that
-   transition: the linter rejects their temporary coexistence even with
-   `--paths`. A written person page alone is not a completed promotion. A
-   standalone manual-override run owns that parent work itself.
-
-Paper authors below threshold remain in the ledger unless a deliberate human
-promotion or independently established non-author role authorizes their page.
-No concurrent worker writes the ledger or creates authors out of band.
+  search existing pages before going external. Existing page → UPDATE. New
+  subject → apply `quality.md`'s notability gate. Collaborators, lab members,
+  grant personnel, key PIs, and research-relevant institutions earn curated
+  pages; incidental middle-author mentions stay in paper `author_names` without
+  a page.
+- **Recurring-author discovery (replaces `people/_ledger.yaml`):** run
+  `python3 skills/enrich/scripts/author_candidates.py --instance <brain> --min-papers 5`
+  on demand to list unpaged authors appearing across multiple papers (with
+  total and first/last-author counts). When creating a `people/<slug>.md` page
+  from those candidates or on request:
+  1. Verify identity against the cited papers, affiliations, and ORCID before
+     attaching `author_on:` links — a shared surname/first-name string alone is
+     not identity evidence.
+  2. Check existing `people/` pages first; if the same person already has a
+     page, UPDATE and union verified `author_on:` entries without overwriting
+     human prose.
+  3. Run scoped frontmatter lint (`lint-frontmatter.py --instance <brain> --paths people/<slug>.md`)
+     after writing.
 
 ## Scale and source gathering
 

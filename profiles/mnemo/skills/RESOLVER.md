@@ -211,7 +211,7 @@ two audit skills.
 - `skills/conventions/raw-source-archive.md` — the `_drop/` → R2 pipeline and git pointers
 - `skills/conventions/brain-first.md` — check the brain before going external
 - `skills/conventions/quality.md` — citations, forward-only linking, the notability gate
-- `skills/conventions/author-ledger.md` — `people/_ledger.yaml`; paper-author page creation is threshold-gated, not judgment-gated
+- `skills/conventions/author-ledger.md` — curated `people/` policy and derived author-candidate discovery (`people/_ledger.yaml` retired)
 - `skills/conventions/paper-stubs.md` — shared request shape and external queue behavior
 - `skills/conventions/rem-cycle-contract.md` — the rem-cycle phase interface: structured phase result, the binary commit gate, run mode, protected classes
 - `skills/conventions/test-before-bulk.md` — never batch without testing one first

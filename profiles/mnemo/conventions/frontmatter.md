@@ -130,11 +130,12 @@ paper specifically carries the citation graph. The split keeps each
 typed graph queryable on its own without scanning `links:` for which
 edges happen to be authorship.
 
-Deferred author maintenance writes `author_on:` after independently resolving
-person identity. Ordinary ingestion records complete source `author_names` and
-leaves unverified person associations empty. Authors without a person page may
-later receive a `people/_ledger.yaml` entry — see `author-ledger.md` for that
-contract. These graph edits do not gate fresh manuscript publication.
+Paper ingestion records complete source `author_names` on every paper and leaves
+`authors:` empty unless a curated `people/<slug>` page is explicitly linked.
+The legacy `people/_ledger.yaml` staging file is retired; unpaged recurring
+authors are discovered on demand from `papers/*.md` `author_names` via
+`skills/enrich/scripts/author_candidates.py` (see `author-ledger.md`). These
+graph edits do not gate fresh manuscript publication.
 
 ## The `grant` kind
 

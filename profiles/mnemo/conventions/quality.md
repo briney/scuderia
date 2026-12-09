@@ -76,15 +76,12 @@ for the research program:
 
 - **A paper / method / concept** — will the mind or your human reference it again?
   Does it sit on a thread in `RESEARCH.md`?
-- **A person** — for **paper authors specifically**, the gate is the
-  citation threshold in `conventions/author-ledger.md`: non-paged authors
-  accumulate in `people/_ledger.yaml`, and a `people/` page is created
-  when the count crosses 5. Do not judge paper-author page creation case-
-  by-case — that is what the ledger replaces. For **non-paper-author
-  people** (a meeting attendee, a grant program officer, a lab head
-  mentioned in passing), the judgment still applies: a collaborator,
-  student, postdoc, or recurring figure earns a page; one-off mentions
-  do not.
+- **A person** — `people/` pages are curated profiles for collaborators,
+  lab members, program officers, key PIs, and recurring figures load-bearing
+  for the research program. Every paper carries full `author_names` in
+  frontmatter, so middle authors do not need pages or a YAML staging ledger;
+  use `skills/enrich/scripts/author_candidates.py` on demand to surface
+  unpaged authors appearing across ≥5 papers (`conventions/author-ledger.md`).
 - **An institution** — a lab, university, consortium, or funder that sits
   on the research program: somewhere your human collaborates, a funder they
   applies to, a lab whose output he tracks.
