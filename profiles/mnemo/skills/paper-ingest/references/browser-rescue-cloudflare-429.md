@@ -1,6 +1,7 @@
 # Browser rescue of Cloudflare-walled or 429'd ingest sources
 
-When a pending job's missing-list names an unresolved Cloudflare challenge
+When an `unavailable` paper (or a `complete` paper with a missing PDF/supplement in
+`progress.source.missing`) names an unresolved Cloudflare challenge
 on a publisher page (cell.com, nature.com, OUP), or a bioRxiv 429 with a
 hard Cloudflare block, the worker's headless session cannot clear it — but
 the real-profile browser on CDP :9222 often can, because it holds
@@ -42,8 +43,8 @@ entry carries `url`, `filename`, `reason`), plus `complete_text` and
   HTML as a source before spending a fetch on the walled PDF, since the
   page text may already complete the manuscript.
 - OpenReview forum pages (`openreview.net/forum?id=<id>`) render as a SPA
-  with late-arriving abstract text, so the worker archives a stub and
-  settles at "pending" with no usable manuscript. Open the forum in the
+  with late-arriving abstract text, so the worker settles at `unavailable`
+  with no usable manuscript (and prunes its workspace). Open the forum in the
   real browser, poll body length until the abstract renders (up to ~60 s),
   save the outer HTML, then fetch `https://openreview.net/pdf?id=<id>`
   with the in-page pattern. The PDF serves directly and is small
@@ -51,8 +52,8 @@ entry carries `url`, `filename`, `reason`), plus `complete_text` and
   `metadata-api` gap (Semantic Scholar rate-limited, venue has no DOI) is
   a metadata non-gap when the PDF is archived and `complete_text` is
   true — commit normally.
-- If no real supplement links exist, the 429 is a non-gap: retry the job
-  and let the worker record "no supplementary files advertised".
+- If no real supplement links exist, the 429 is a non-gap: the full-text page
+  is already `complete` and needs no rescue.
 
 ## Procedure
 
@@ -102,26 +103,32 @@ genuine gap.
 
 4. Before retrying, read `status` again: if it is still `running`, do NOT
    run `paper-ingest retry` — the queue rejects it with `ValueError: paper
-   is running`. Leave the rescued files in `sources/` and let the live
-   worker settle, then read the missing-list again. Retry only once the job
-   is no longer running.
+   is running`. Wait for the live worker to settle, then choose the right retry:
+   - For an **`unavailable` or `failed`** paper (no full-text page yet): run
+     `paper-ingest retry <id>`. Note that `unavailable` jobs already pruned
+     their `work/paper-<id>/` workspace, so fetch into browser window variables
+     first, run `retry <id>`, wait for `work/paper-<id>/sources/` to appear
+     (or recreate it before starting the runner), and decode there.
+   - For an already-**`complete`** paper where your human explicitly wants a
+     missing publisher PDF or supplement archived: run
+     `paper-ingest retry --missing-only <id>` (plain `retry <id>` is a no-op
+     on `complete` rows).
 
    When retry is accepted, relaunch the runner if none is alive
    (`ps aux | grep -c '[i]ngest.py'` returning 0 means none). The worker
-   picks up placed files and writes the page.
+   picks up placed files and writes or updates the archive.
 
-   A retry can RECREATE the workspace and wipe `sources/` even on a pending
-   (not archived) job — the worker re-fetches from scratch, discarding
-   placed files. Do not treat pre-retry placement as durable: place the
-   rescued file, or verify it still exists, AFTER the retry has re-queued
-   and the workspace has settled. Keeping the fetch result in a window
-   variable makes re-placement a decode, not a re-fetch; recreate the
-   `sources/` directory before decoding if the retry removed it.
+   A retry can RECREATE the workspace and wipe `sources/` — do not treat
+   pre-retry placement as durable: place the rescued file, or verify it still
+   exists, AFTER the retry has re-queued and the workspace has settled.
+   Keeping the fetch result in a window variable makes re-placement a decode,
+   not a re-fetch; recreate the `sources/` directory before decoding if the
+   retry removed it.
 
-5. Expect SUCCESSIVE rescue cycles: biorxiv rate-limits per file, so
-   clearing one gap can leave the job pending on the NEXT missing artifact
-   (PDF rescued, then supplement 429s). After every retry, re-read the
-   full missing-list before assuming the job is done.
+5. Expect SUCCESSIVE rescue cycles: bioRxiv rate-limits per file, so clearing
+   one gap can leave the next artifact missing in `progress.source.missing`.
+   After every retry, re-read `progress.source.missing` before assuming all
+   supplements landed.
 
    Multi-artifact rescue: place EVERY rescued artifact for the job before
    the FIRST retry of that job, and after any later retry re-place the
@@ -130,22 +137,20 @@ genuine gap.
    registered in the ledger, so rescuing the main PDF on retry 1 and the
    supplements on retry 2 can leave the archived source set holding only
    the HTML and supplements — the publisher PDF is silently lost even
-   though you rescued it. A job whose page reads fine still ships an
-   incomplete archive; check `progress.source.files` against the set you
+   though you rescued it. Check `progress.source.files` against the set you
    rescued, not just `complete_text`. Re-placement is cheap because the
    browser cache survives in the window variables; re-decode the whole
-   set after the final retry before calling the job done. For multi-file
+   set after the final retry before calling the rescue done. For multi-file
    supplement sets (Cell mmc1/mmc2/mmc3), fetch them all in one browser
    session then place them together — a supplement-only retry does not
    preserve a separately rescued publisher PDF.
 
-   Post-archive retry: a job that already COMPLETED and archived has had
-   its `work/paper-<id>/` directory deleted. Retry first, wait for
-   `work/paper-<id>/sources/` to reappear, then place the rescued file.
-   The window-stored fetch result persists across browser_exec calls, so
-   a fetch performed before discovering the deleted workspace does NOT
-   need repeating — re-read the same window variable after the retry
-   recreates `sources/` and decode it there.
+   Post-archive / post-unavailable retry: both `complete` (archived) and
+   `unavailable` jobs have had their `work/paper-<id>/` directory deleted.
+   Retry first (`retry --missing-only <id>` for `complete`, `retry <id>` for
+   `unavailable`), wait for `work/paper-<id>/sources/` to reappear, then place
+   the rescued file from the window-stored fetch result.
 
-6. A supplement that still 403s to the in-page fetch stays a genuine gap:
-   report it as pending, do not block the commit on it.
+6. A supplement that still 403s to the in-page fetch stays recorded in
+   `progress.source.missing`: report it accurately, do not block the commit
+   on it.
