@@ -101,7 +101,7 @@ checks:
   # like a common first name (conventions/page-kinds.md "Slug conventions").
   people_slug_order: true
   # a concept with a `## Shifts` section but no `thesis_updated` field leaves
-  # concept-refresh unable to tell when the Thesis was last synthesized.
+  # rem-cycle unable to tell when the Thesis was last synthesized.
   concept_thesis_updated: true
   # temp-prefixed files in page directories get promoted into the brain by
   # the snapshotter before anyone reviews them (2026-08 lint-debt burndown).

@@ -20,15 +20,30 @@ freely wherever one page mentions another in running prose.
 ```yaml
 links: [methods/preferential-masking, concepts/repertoire-drift]
 cites: [papers/foundational-result-2019]
-supports: [hypotheses/masking-improves-generalisation]
-refutes: [hypotheses/drift-is-purely-stochastic]
+supports: [papers/foundational-result-2019]
+refutes: [papers/counterexample-2025]
 ```
 
-`links:` is the general typed-edge list on the spine. Edge-typed lists carry the
-graphs that matter: `cites:` carries the citation graph; `supports:` / `refutes:`
-carry the hypothesis evidence graph; `authors:` on a paper and `author_on:` on a
-person carry the authorship graph. Use a typed edge when the *relationship*
+`links:` is the general typed-edge list on the spine. Edge-typed lists carry
+the graphs that matter: `cites:` carries citations; `supports:` / `refutes:`
+carry the hypothesis evidence graph; `authors:` on a paper and `author_on:` on
+a person carry the authorship graph. Use a typed edge when the *relationship*
 needs to be queryable — not just the fact that two pages are related.
+
+## Durable layer owns edges to replaceable `papers/`
+
+`papers/*.md` pages are **replaceable machine-generated source artifacts**
+owned by the paper ingester (`links: []`, `tags: []`, `authors: []` by default).
+Rebuilding or refreshing a paper overwrites the file. Therefore:
+
+- **Do not rely on writing synthesis edges into `papers/*.md`.**
+- **Durable synthesis and work pages hold the outward links to `papers/`.**
+  `concepts/`, `hypotheses/`, `projects/`, `grants/`, `methods/`, `notes/`,
+  and `interactions/` point outward to `papers/<slug>` via frontmatter lists
+  (`links:`, `supports:`, `refutes:`, `cites:`) and body `[[papers/<slug>]]`
+  wikilinks.
+- When scanning inbound context for a paper, backlinks are derived from those
+  durable pages pointing at it — never hand-written onto the paper.
 
 ## Authorship is a verified typed relationship
 
@@ -46,28 +61,29 @@ on demand when deciding who earns a curated `people/` page (`author-ledger.md`).
 
 ## The synthesis-layer edges
 
-The concept → hypothesis → project/grant pipeline is wired with forward-only,
-child-declares-parent typed edges. The child page owns the edge; the parent's
-inbound view is a derived backlink.
+The concept → hypothesis → project/grant pipeline is wired with forward-only
+typed edges, while keeping all paper links on the durable side:
 
 ```yaml
-# on a hypothesis page — which concept intersection birthed it
-draws_on: [concepts/data-constrained-generative-modeling, concepts/diffusion-language-models]
+# on a concept page — sibling relationships + curated grounding papers
+related_concepts: [concepts/diffusion-language-models]
+links: [papers/ni-2025-diffusion-super-data-learners]
 
-# on a project/grant page — the concepts it rests on, and the hypothesis it came from
+# on a hypothesis page — parent concepts + durable outward evidence links
+draws_on: [concepts/data-constrained-generative-modeling, concepts/diffusion-language-models]
+supports: [papers/ni-2025-diffusion-super-data-learners]
+refutes: [papers/counterexample-2025]
+
+# on a project/grant page — concepts it rests on, and hypothesis it came from
 rests_on: [concepts/data-constrained-generative-modeling]
 promoted_from: [hypotheses/discrete-diffusion-ablm-data-efficiency]
-
-# on a concept page — recorded sibling relationships
-related_concepts: [concepts/diffusion-language-models]
 ```
 
-The **hypothesis evidence graph** reuses the existing `supports:` / `refutes:`
-edges: a `paper` (or `concept`) carries `supports: [hypotheses/<slug>]` or
-`refutes: [hypotheses/<slug>]`, and the hypothesis accrues those as derived
-backlinks. This graph was defined here from the start; the synthesis layer is its
-first consumer. A concept's crystallized children, a hypothesis's promotions, and
-a hypothesis's evidence are **all derived** — never hand-written.
+Storing `supports:` and `refutes:` directly on `hypotheses/*.md` (pointing
+outward to supporting/refuting `papers/<slug>` or `concepts/<slug>`) ensures
+paper refreshes never wipe hypothesis evidence. A concept's crystallized
+children (`rests_on:`) and a hypothesis's promotions (`promoted_from:`) remain
+derived backlinks — never hand-written.
 
 ## Backlinks are derived
 
@@ -82,7 +98,7 @@ Link targets are `kind/slug` references (e.g. `methods/preferential-masking`) �
 the same identity used everywhere. A link to a page that does not exist yet is
 acceptable: it marks an edge worth filling, not an error.
 
-Deferred paper-side author/link corrections use the manuscript runtime’s guarded
-`stage` amendment and `publish` operations so the page remains equal to its archived
-revision. Reuse the retained draft and sources; no new manuscript synthesis or factual
-checker call is needed for graph metadata alone.
+Deferred paper-side author/link corrections use the manuscript runtime's guarded
+`stage` amendment and `publish` operations so the page remains equal to its
+archived revision. Reuse the retained draft and sources; no new manuscript
+synthesis or factual checker call is needed for graph metadata alone.

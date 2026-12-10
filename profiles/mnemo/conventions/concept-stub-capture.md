@@ -1,24 +1,23 @@
 # Convention: concept-stub capture — capture cheap, decide later
 
-The doctrine for transient ideas that may, later, coalesce into a concept.
+The doctrine for transient ideas that may, later, crystallize into a concept.
 
 **The principle.** Capture is cheap; judgment is expensive; and you do not know
 ex ante which transient idea is load-bearing. A stub filed today for ~zero effort
-can become the root node of a real `concept` months later, when other stubs and
-papers coalesce around it. If it was never filed, the coalescence is invisible
-and lost. So: **file the stub now, defer the judgment.** (The GBrain insight,
-adopted in the form that fits a mnemo brain — see below.)
+can become an anchor for a real `concept` weeks later, when papers, meetings,
+and other stubs converge around it. If it was never filed, that convergence is
+invisible. So: **file the stub now, defer the judgment.**
 
-**The home is `notes/`, not `concepts/`.** The `concepts/` directory is curated
-and humanly read; flooding it with hundreds of stubs would bury the pages your
-human actually opens. A concept stub is a `note` page (`page-kinds.md` — "a
-reflection, a brainstorm capture") carrying a marker that flags it as a concept
-candidate. The marker is what lets `concept-coalesce` find it; the `notes/`
-home is what keeps it out of your human's curated reading surface.
+**The home is `notes/`, not `concepts/`.** The `concepts/` directory holds
+active, curated domain syntheses; flooding it with unvetted one-off ideas would
+bury the living syntheses. A concept stub is a `note` page (`page-kinds.md` —
+"a reflection, a brainstorm capture") carrying `is_concept_stub: true` so
+`rem-cycle` can read it organically alongside active meetings, notes, and
+papers without mutating `notes/`.
 
-This is a capture-unit decision, **not a new page kind** (`brain-schema-evolution`
-guideline: no new kind without an overwhelming reason). The `note` kind already
-means "cheap first-person idea"; a concept stub is a `note` with a known future.
+This is a capture-unit decision, **not a new page kind**. The `note` kind
+already means "cheap first-person idea"; a concept stub is a `note` flagged as
+a candidate lens.
 
 ## What a concept stub is
 
@@ -27,9 +26,9 @@ A `note` page with:
 ```yaml
 kind: note
 slug: <readable>
-is_concept_stub: true          # the marker concept-coalesce scans for
-links: [<the page(s) that carries the idea>]
-status: open                   # open | promoted | dormant
+is_concept_stub: true          # marker read by rem-cycle pre-flight
+links: [<the page(s) that carry the idea>]
+status: open                   # optional: open | promoted | dormant
 ```
 
 plus a body that is **verbatim + one line of context**, no more:
@@ -43,67 +42,46 @@ plus a body that is **verbatim + one line of context**, no more:
 ```
 
 A stub is **provenance + a forward edge + a verbatim trigger.** It deliberately
-carries **no synthesis, no thesis, no frontier, no tier.** If it never
-coalesces, it cost almost nothing and sits harmlessly in `notes/`. If it does,
-`concept-coalesce` proposes promoting it and the synthesis is done *then*, with
-the benefit of having seen where it went.
+carries **no synthesis, no thesis, no frontier.** If it never converges with
+other work, it sits harmlessly in `notes/`.
 
 ## Who emits stubs
 
-Two producers, both **unambitious** — the point is that the promotion decision
-is deferred, never made at capture:
+1. **`signal-detector`** (ambient, conversational). When your human expresses
+   an original idea — a thesis, an objection, a framing — file the `note` and
+   set `is_concept_stub: true` when the idea is a *candidate lens* (a recurring
+   way of thinking, not a one-off fact). Defer the judgment of whether it earns
+   a full `concept` or `hypothesis` to `rem-cycle` and waking conversation.
+2. **Waking ingestion workflows** (`grant-ingest`, `media-ingest`,
+   `meeting-ingestion`). When an ingested source surfaces an unmapped lens or
+   framing that no existing `concept` covers, file a lightweight `note` stub
+   with `is_concept_stub: true` and a forward link to the source page.
 
-1. **`signal-detector`** (ambient, conversational). When your human expresses an
-   original idea — a thesis, an objection, a framing — file the `note` and set
-   `is_concept_stub: true` when the idea is a *candidate lens* (a recurring
-   way of thinking, not a one-off fact). Do **not** decide at capture whether it
-   is a "reusable framework" vs "testable claim" vs "riff" — that triage is
-   `concept-coalesce`'s job, later.
-2. **Ingestion pipelines** (`paper-ingest`, `grant-ingest`, `literature-sweep`,
-   `media-ingest`). When an ingested source surfaces an idea the existing
-   concept layer does **not** already cover — a lens, a claim, a framing the
-   source is advancing — file a `note` stub with `is_concept_stub: true` and a
-   forward edge to the source page. This is the generalisation of the
-   `author_on:`-edge pattern (`paper-ingest` Phase 8) to concepts: an ingest
-   that touches an idea with no node stubs one, cheaply.
+## Organic crystallization in `rem-cycle`
 
-Both emit during their normal run; neither spawns a dedicated synthesis. A stub
-is a side effect of capture, not a campaign.
+`rem-cycle`'s pre-flight script surfaces all open `is_concept_stub: true` notes
+to the consolidation session (`rem-cycle-contract.md`). During weekly `deep`
+passes (or daily passes when active signals converge), `rem-cycle` reads those
+stubs as context alongside recent explicit papers, meetings, projects, and
+grants:
 
-## What a stub is not
-
-- **Not a `concept`** — no `## Thesis` / `## Frontier` / `## Shifts`, no
-  synthesis anatomy (`synthesis-layer-pages.md`). Naming it a stub but filling
-  it like a concept defeats the purpose.
-- **Not a `hypothesis`** — no testable claim tracked for evidence yet. A claim
-  mature enough to test is a `hypothesis`, and that distinction is made at
-  *coalescence*, not capture.
-- **Not a duplicate of an existing page.** Before stubbing, check the concept
-  layer: if a `concept` already covers the idea (or a `note` stub clearly
-  does), add an edge to it rather than stubbing a near-duplicate. A re-stub of
-  an idea that already has a node is noise, not signal.
-
-## Promotion
-
-`concept-coalesce` (the rem-cycle phase) reads every `is_concept_stub: true`
-`note` and clusters them with the existing concept layer. When a cluster clears the
-dual gate — **≥3 independent sourced signals** for one idea **and** the "so what"
-pass (`quality.md`: will it be referenced again, does it sit on a `RESEARCH.md`
-thread) — coalesce **auto-aggregates** the cluster into a `concept` page (facts
-only, never a hypothesis; `rem-cycle-contract.md`). A cluster below the bar, or
-one whose natural output would be a *hypothesis*, stays a stub — there is no
-reaping pass, no cull. A cheap stub that goes nowhere deserves no cleanup cost,
-and a testable claim is conversation's to make, not coalesce's.
+- When a theme clears the **concept creation bar** (≥2–3 independent active
+  sources, genuinely cross-cutting/reusable; `synthesis-layer-pages.md`),
+  `rem-cycle` organically creates a clean `concepts/<slug>.md` page and links
+  forward to the contributing `notes/<slug>` page(s) in `links:` (preserving
+  any verbatim human quotes verbatim).
+- `rem-cycle` treats `notes/` as **read-only** — it does not mutate the stub's
+  frontmatter. If a cluster naturally looks like a testable claim rather than a
+  concept, `rem-cycle` surfaces it as a `candidate_hypothesis` in
+  `docs/rem-cycle/pulse.yaml` instead of creating a `hypotheses/` page.
 
 ## Anti-patterns
 
-- Writing a concept stub into `concepts/` — the curated directory stays curated.
-- Filling a stub with synthesis ("promoting early") instead of leaving it
-  verbatim + provenance.
-- Deciding at capture that an idea is "not a framework, so skip it" — the whole
-  point is to defer that call.
-- Stubbing an idea that already has a `concept` node — add an edge instead.
-- Running a cull / merge-reap over stubs — an un-coalesced stub is harmless;
-  leave it.
-- Making a stub `status: promoted` by hand instead of letting `concept-coalesce`
-  propose the promotion.
+- Writing an unvetted stub directly into `concepts/` — `concepts/` stays
+  curated and synthesis-grade.
+- Filling a stub with speculative thesis prose at capture time instead of
+  leaving it verbatim + provenance.
+- Stubbing an idea that already has an active `concept` node — link to the
+  existing concept instead.
+- Running a destructive cull over un-coalesced stubs — cheap unused stubs in
+  `notes/` are harmless.

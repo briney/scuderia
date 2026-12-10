@@ -87,13 +87,13 @@ candidate future `concept`, filed cheap and judged later
 
 | Field | Meaning |
 |---|---|
-| `is_concept_stub` | `true` if the note is a concept candidate (a lens / framing / bet), scanned by `concept-coalesce` for promotion. Absent on a plain note. |
-| `status` | For a stub: `open` (candidate, not yet coalesced) \| `promoted` (a coalesce run proposed it and your human authorized the concept) \| `dormant` (surfaced, declined). Set by `concept-coalesce` / the drain; never hand-flipped to `promoted`. |
+| `is_concept_stub` | `true` if the note is a concept candidate (a lens / framing / bet), read organically by `rem-cycle`. Absent on a plain note. |
+| `status` | Optional for a stub: `open` (default candidate) \| `promoted` \| `dormant`. `rem-cycle` treats `notes/` as read-only — when a stub helps crystallize a new `concept`, the concept links forward to `notes/<slug>` without mutating the note. |
 
 A stub carries **no** synthesis fields — `thesis_updated`, `## Thesis`, `## Shifts`
 are `concept` anatomy, not `note` anatomy. The stub is provenance + a forward
-edge + a verbatim trigger. If it is promoted, the *new* `concept` page carries
-the anatomy; the stub's `status` flips and its `links:` fold onto the new page.
+edge + a verbatim trigger. If a `concept` later crystallizes around it, the new
+`concept` page carries the synthesis anatomy and links back to the stub note.
 
 ## The `person` kind
 
@@ -200,29 +200,33 @@ more concepts than projects). Beyond the spine:
 |---|---|
 | `status` | `active` (evolving) or `dormant` (not currently evolving). Optional; defaults to `active`. |
 | `related_concepts` | Typed edge list to sibling `concepts/<slug>` — recorded intersections/relationships. Optional. |
-| `thesis_updated` | `YYYY-MM-DD` — the date the Thesis/Frontier prose was last (re)synthesized. Set by `concept-synthesis` / `topic-synthesis` at authoring; refreshed when a Thesis rewrite lands. Drives `concept-refresh` (a concept with ≥3 shifts dated after `thesis_updated` is due a re-synthesis proposal). |
+| `thesis_updated` | `YYYY-MM-DD` — the date the Thesis/Frontier prose was last (re)synthesized. Set at authoring and refreshed by `rem-cycle` or waking synthesis whenever `## Thesis`/`## Frontier` are updated. |
 
-Body anatomy (Thesis / Frontier / Open questions / Shifts) is canonical in
+Do **not** write retired legacy counters (`tier`, `tier_label`, `tier_basis`,
+`tier_updated`, `mention_count`, `first_mention`, `last_mention`, `last_swept`)
+onto `concept` frontmatter; live attention momentum belongs in
+`docs/rem-cycle/pulse.yaml`. Body anatomy (Thesis / Frontier / Open questions /
+bounded Shifts) and outward `links:` to grounding `papers/` are canonical in
 `synthesis-layer-pages.md`.
 
 ## The `hypothesis` kind
 
 A `hypothesis` is a **candidate crystallization in the proving-ground**: it enters
-from an auto-detected concept intersection or a manual seed, is worked via
-conversation, and exits by **promotion** to a project/grant or by being
+from a human seed or a `pulse.yaml` candidate promoted in conversation, is worked
+via conversation, and exits by **promotion** to a project/grant or by being
 **killed** (retained as a graveyard entry, never deleted). Beyond the spine:
 
 | Field | Meaning |
 |---|---|
 | `status` | **Required.** `open` (in the proving-ground), `promoted`, or `killed`. |
-| `origin` | `detected` (minted by the synthesis engine) or `seeded` (your human initialized it). Optional. |
+| `origin` | `detected` (surfaced from synthesis and promoted) or `seeded` (your human initialized it). Optional. |
 | `promise` | List of the promise criteria it argues, each one of `Beat` / `Unlock` / `Scale` / `Explain`. Optional. |
 | `draws_on` | Typed edge list to the `concepts/<slug>` whose intersection birthed it. |
+| `supports` | Typed edge list of `papers/<slug>` or `concepts/<slug>` that support the claim (stored directly on the hypothesis so paper rebuilds never wipe evidence). |
+| `refutes` | Typed edge list of `papers/<slug>` or `concepts/<slug>` that challenge or refute the claim. |
 | `killed_reason` | One-line cause of death. **Required when `status: killed`** (the graveyard). |
 
-Its evidence graph is the existing `supports:` / `refutes:` edges (papers/concepts
-point at it); the hypothesis sees them as derived backlinks. Body anatomy is
-canonical in `synthesis-layer-pages.md`.
+Body anatomy is canonical in `synthesis-layer-pages.md`.
 
 ## The `conversation` kind
 
