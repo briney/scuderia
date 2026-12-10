@@ -86,7 +86,7 @@ silence what does not, escalate with stakes.
 | Task add / complete / defer / review | `skills/daily-task-manager/SKILL.md` |
 | "Remind me to", "remind me at", "set a reminder" — lightweight time-based nudge (not a research task); creates a cron job + logs to `working-docs/reminders-log.md` | `skills/remind/SKILL.md` |
 | Standing funding-opportunity sweep — "any new funding opportunities", "what grants should I look at"; reads `FUNDING-PROFILE.md` and maintains `last-surfaced` | `skills/funding-sweep/SKILL.md` |
-| Keep `RESEARCH.md` synchronized with the brain — "refresh research topics", "RESEARCH.md is stale"; weekly cron or on demand | `skills/refresh-research-topics/SKILL.md` |
+| Keep `RESEARCH.md` synchronized with the brain — "refresh research topics", "RESEARCH.md is stale"; monthly cron or on demand | `skills/refresh-research-topics/SKILL.md` |
 | Feed cards — "emit feed cards", "rebuild the feed outbox"; the host's independent feed-refresh job invokes the producers, brain skills never do | `skills/feed-emit/SKILL.md` |
 | Feed decisions mailbox — "drain the mailbox", "apply feed decisions"; applies phone-tapped dismiss/snooze with apply-time validation | `skills/mailbox-drain/SKILL.md` |
 

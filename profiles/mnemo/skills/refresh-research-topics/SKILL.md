@@ -1,134 +1,219 @@
 ---
 name: refresh-research-topics
-description: Keeps RESEARCH.md synchronized with the brain — auto-adds your human's explicit artifacts, auto-enriches existing entries, proposes derived topics in its own delivered report. Weekly scheduled run plus on request.
+description: Keeps RESEARCH.md concise and synchronized as the durable, high-level research program spine — auto-adds committed explicit artifacts, rewrites active domains/funding/preprints in place, and surfaces only new durable Tier 3 domain proposals or new grant contradictions. Monthly quiet scheduled run plus on demand.
 triggers:
   - "refresh research topics"
   - "update RESEARCH.md"
   - "RESEARCH.md is stale"
-  - a scheduled run (weekly)
+  - "sync RESEARCH.md"
+  - a scheduled run (monthly)
+eval_contract:
+  goal: Keep RESEARCH.md concise (<200 lines) and synchronized with explicit projects, active/upcoming grants, and active lab preprints without auto-writing inferred Tier 3 domains or re-nagging previously surfaced flags.
+  dimensions:
+    - "DURABLE_ALTITUDE — maintains high-level lab directions and active/upcoming funding without absorbing transient weekly pulse chatter or historical unfunded grant lists"
+    - "REPLACE_IN_PLACE — updates domain framing and grant statuses concisely in place (<200 lines total) without append-only meeting chronicles"
+    - "FLAG_DEDUPE — tracks reported_flags (keyed by source_commit) and proposed_tier3 in docs/research-refresh-state.yaml so unresolved items never re-nag across runs"
+    - "SCOPED_CLOSEOUT — reads committed history for Tier 1, writes only RESEARCH.md and docs/research-refresh-state.yaml, outputs literal [SILENT] on routine scheduled syncs"
+  hard_fails:
+    - Writing inferred Tier 3 topics directly into RESEARCH.md without human approval.
+    - Writing into docs/rem-cycle/_state.yaml or mutating read-only graph pages (projects/, grants/, papers/, concepts/).
+    - Adding a Threads in flight meeting chronicle or letting RESEARCH.md exceed 200 lines.
+    - Combining [SILENT] with prose on routine scheduled runs or staging unrelated dirty/untracked working-tree files.
 ---
 
-# refresh-research-topics — keep RESEARCH.md synchronized with the brain
+# refresh-research-topics — maintain the durable research program spine
 
-`RESEARCH.md` is the research program's state file: skills read it for
-thread context, `literature-sweep` builds its query profile from it, the
-attention contract reads its funding context. It decays by default — the
-brain moves every day; a hand-maintained summary does not. This skill is
-the standing refresh: it reconciles RESEARCH.md against the brain on a
-weekly cadence, under a three-tier automation model (agreed with your human
-2026-08-06).
+`RESEARCH.md` is the **durable, high-level state of the research program** (grant
+and funding altitude): enduring lab directions that rarely get deleted once
+established, active and upcoming funding with real deadlines, and active
+lab-authored preprints. Downstream skills (`literature-sweep`, `funding-sweep`,
+`grant-plan`, `briefing`, `paper-ingest`) read it for declared program context.
 
-> **Conventions:** `brain-ops` (never blind-overwrite; RESEARCH.md is a
-> curated file — patch sections, don't regenerate the document),
-> `skills/conventions/quality.md` (every claim traceable to a brain page).
+Keep the boundary with `docs/rem-cycle/PULSE.md` / `pulse.yaml` sharp:
+- **`RESEARCH.md`** holds durable lab directions and active funding — slow-moving,
+  concise, rewritten cleanly in place.
+- **`docs/rem-cycle/PULSE.md`** (owned by `rem-cycle`) holds transient weekly and
+  monthly tactical focus — specific methods, cross-vault tensions, and next
+  reads or deep-dives.
+
+> **Conventions:** `brain-ops` (never blind-overwrite; patch sections rather
+> than regenerating wholesale), `skills/conventions/quality.md` (every claim
+> traceable to a real brain page; every `[[...]]` target resolves on disk),
+> `skills/git-ops/SKILL.md` (strict scoped staging and push verification).
+
+## Target shape of `RESEARCH.md`
+
+Keep `RESEARCH.md` tight — target **~120–160 lines** (hard ceiling **<200 lines**):
+
+- **Header (4–6 lines):** One-paragraph role split vs. `docs/rem-cycle/PULSE.md`,
+  three-tier rule summary, and a single-line `Last refresh: YYYY-MM-DD` (never a
+  multi-line run changelog).
+- **`## Active domains`:** One concise bullet (**~3–5 lines**) per durable lab
+  direction mapped to `projects/<slug>`: standing framing, current strategic
+  direction, and live open question. Rewrite in place when a direction pivots —
+  never append dated meeting transcripts. Include a single-line `Dormant:` note
+  at the bottom only if dormant projects exist.
+- **`## Active & upcoming funding`:** Concise **1–2 line** entries grouped under
+  `Funded / active`, `Under review`, `Drafting`, and `Planned` (with real
+  deadlines). Exclude historical `scored-not-funded`, `not-discussed`, and
+  `dropped` grants — those pages stay intact in `grants/` for search and
+  `grant-plan`, not in `RESEARCH.md`.
+- **`## Publication pipeline`:** Active lab-authored manuscripts in flight
+  derived from `papers/` (`status: preprint`), most recent first, excluding
+  stale archival preprints older than ~3 years unless actively under revision.
+
+Do **not** maintain a `## Threads in flight` chronicle section in `RESEARCH.md`.
 
 ## The three-tier model
 
 | Tier | What | Action | Approval |
 |---|---|---|---|
-| **1 — Explicit artifacts** | New `grants/` or `projects/` pages your human created (grant-ingest, direct request) | Add to RESEARCH.md automatically | None — your human's own artifact |
-| **2 — Enrichment of existing entries** | Open questions, thread status, funding status, publication pipeline — driven by ingestions and page updates | Rewrite in place automatically | None — the git commit is the audit record |
-| **3 — Derived topics** | New topics *inferred* by maintenance/synthesis (a concept cluster with no RESEARCH.md home, an emerging thread in ingestion patterns) | Proposed in the job's delivered report | **Required** — never written directly |
+| **1 — Explicit artifacts** | Newly committed `grants/` (`funded`, `active`, `under-review`, `drafting`, `planned`) or explicit `projects/` pages | Add to `RESEARCH.md` automatically | None — human's own artifact |
+| **2 — Replace-in-place enrichment** | Domain framing & open questions, active grant status/deadlines, active lab preprints | Rewrite cleanly in place automatically | None — git commit is the audit record |
+| **3 — Durable derived domains** | Sustained program-level themes in `docs/rem-cycle/pulse.yaml` with no `RESEARCH.md` home | Propose in delivered report only | **Required** — never written directly |
 
-Tier 3 mirrors the standing rule that inferred topics never auto-execute.
-Approval is conversational: your human says yes to a reported candidate and
-it lands on the next run (or immediately, in conversation).
+## Standalone state & dedupe cursor
+
+Own state lives exclusively in `docs/research-refresh-state.yaml` (never write
+to `docs/rem-cycle/_state.yaml`):
+
+```yaml
+schema_version: 1
+last_run_at: "YYYY-MM-DDTHH:MM:SS-08:00"
+last_commit: "<40-char-sha>"
+reported_flags:
+  - id: "<grant-or-project-slug>"
+    first_flagged: "YYYY-MM-DD"
+    last_surfaced: "YYYY-MM-DD"
+    source_commit: "<sha-of-latest-commit-touching-source-page>"
+proposed_tier3:
+  - slug: "<candidate-slug>"
+    first_proposed: "YYYY-MM-DD"
+    status: "pending" # pending | accepted | declined
+```
+
+- **`reported_flags` dedupe rule:** Before surfacing a contradiction on a grant
+  or project page, inspect `git log -1 --format=%H -- <source_path>`. If an
+  entry for that issue already exists in `reported_flags` with the same
+  `source_commit`, **do not re-surface it** and do not append repeating date
+  chains into `RESEARCH.md`. Only re-surface if the underlying source page has a
+  newer commit (`source_commit` changed) and the contradiction persists.
+- **`proposed_tier3` dedupe rule:** Never re-propose a slug already recorded in
+  `proposed_tier3` as `pending` or `declined`.
 
 ## Capabilities
 
-`brain-read`, `brain-search`, `brain-write` (RESEARCH.md and the run cursor).
-No external I/O.
+- **Required:** `brain-read`, `brain-search`, `brain-write` (`RESEARCH.md` and
+  `docs/research-refresh-state.yaml` only), `git-ops` (scoped commit & push).
+- **Offline invariant:** Zero external network/web fetches. Never mutate
+  `projects/`, `grants/`, `papers/`, `concepts/`, or `docs/rem-cycle/`.
 
 ## Phases
 
-1. **Load current state.** Read `RESEARCH.md` in full. Read the refresh
-   cursor from `docs/rem-cycle/_state.yaml`
-   (`research_topics.last_run`). Read `docs/rem-cycle/inbox.yaml` for
-   page-write packets since the last run.
+1. **Load current state.**
+   - Read `RESEARCH.md` in full, `docs/research-refresh-state.yaml` (if absent,
+     treat `last_commit` as `null` and `reported_flags`/`proposed_tier3` as
+     empty), and `docs/rem-cycle/pulse.yaml` (read-only).
+   - Record current `HEAD` commit SHA (`git rev-parse HEAD`).
+   - Treat uncommitted or untracked working-tree files in `grants/` or
+     `projects/` as in-progress human drafts — do **not** ingest them as Tier 1
+     and never touch or stage them.
 
-2. **Tier 1 — add explicit artifacts.** List `grants/*.md` and
-   `projects/*.md` created since the last run (inbox packets first; git
-   log as backstop). For each new page: read its frontmatter and opening
-   section; write a RESEARCH.md entry in the house style (one-line
-   framing + current open question for domains; funder / status / amount
-   / deadline for funding context). Skip pages whose status is `dropped`
-   or `dormant`. Provenance test: `grants/` pages are always
-   human-explicit (grant-ingest is human-initiated). `projects/` pages
-   created by a *synthesis* process are NOT tier 1 — they are tier 3;
-   check the page's creation context (its ingest log / Shift trail)
-   before treating a project page as explicit.
+2. **Tier 1 — add newly committed explicit artifacts.**
+   - If `last_commit` is present and reachable, inspect newly added committed
+     files via `git log <last_commit>..HEAD --diff-filter=A --name-only -- grants/ projects/`.
+     If `last_commit` is null or unreachable, compare all committed files in
+     `grants/` and `projects/` against `RESEARCH.md`.
+   - For each new `grants/*.md` whose status is `funded`, `active`,
+     `under-review`, `drafting`, or `planned`, add a 1–2 line entry in the
+     matching funding group. Skip `dropped`, `dormant`, `scored-not-funded`, and
+     `not-discussed`.
+   - For each new `projects/*.md` whose status is `active`, verify provenance
+     (must be human-explicit, not synthesis-created) before adding a 3–5 line
+     entry under `## Active domains`. Synthesis-created project pages belong in
+     Tier 3.
 
-3. **Tier 2 — enrich existing entries.** For each entry already in
-   RESEARCH.md, re-read the linked page(s) and update what changed:
-   - **Domains:** the open question (has the project page reframed it?),
-     the framing line (has the project pivoted?).
-   - **Threads:** status movement (stage completions, new next steps) —
-     from the project page and recent concept `## Shifts`.
-   - **Funding context:** status transitions visible on grant pages
-     (`submitted` → `funded`, `planned` → `dropped`, new deadlines).
-   - **Publication pipeline:** derive from `papers/` entries with
-     `status: preprint` — list lab-authored manuscripts in flight, most
-     recent first. (This section is chronically stale by hand; the
-     refresh owns it.)
+3. **Tier 2 — replace-in-place enrichment.**
+   - **Active domains:** Re-read each linked `projects/<slug>.md`, any closely
+     related living `concepts/*.md`, and `docs/rem-cycle/pulse.yaml`. If a
+     domain's core strategic direction or live open question shifted, **replace**
+     the stale sentences cleanly in place (staying within ~3–5 lines per domain)
+     and remove any dead wikilinks. Do not accumulate dated meeting logs.
+   - **Active & upcoming funding:** Re-read every committed grant page currently
+     listed in `RESEARCH.md`. Update status/deadline transitions in place. Move
+     a grant out of `RESEARCH.md` if its page transitioned to `dropped`,
+     `scored-not-funded`, `not-discussed`, or `completed` (the grant page stays
+     in `grants/`).
+   - **Publication pipeline:** Scan committed `papers/*.md` for lab-authored
+     entries with `status: preprint`, sorted newest first. Exclude stale archival
+     preprints older than ~3 years unless the page notes active revision, and
+     remove any paper whose status transitioned to `published`. If none exist,
+     state that concisely rather than leaving stale placeholders.
+   - **Flag-don't-guess (with dedupe):** When a committed grant or project page
+     contains an unresolvable contradiction needing a human call (e.g., `planned`
+     or `drafting` grant with a passed deadline, duplicate grant pages with
+     conflicting deadlines, `scored-not-funded` grant contradicting a project
+     page claiming funded/pending NoA), do **not** guess the resolution. Check
+     `reported_flags` against `git log -1 --format=%H -- <source_path>`:
+     - If already recorded with the same `source_commit`, stay quiet.
+     - If genuinely **new** (or `source_commit` advanced and contradiction
+       remains), add/update its entry in `reported_flags` and include it once in
+       the delivered report.
 
-   **The flag-don't-guess rule.** When a page's state contradicts
-   RESEARCH.md in a way that needs a human call — a `planned` grant
-   whose deadline passed, a `submitted` grant with a decision the page
-   doesn't record — do NOT resolve it. Add an inline `> **Flag
-   (date):**` blockquote stating the contradiction. Flags are the
-   refresh's way of asking your human a question in writing. (Exemplar: the
-   GCGH diagnostics grant, flagged 2026-08-06 backfill, resolved by
-   your human same-day as dropped.)
+4. **Tier 3 — screen for durable derived domain candidates.**
+   - Review `docs/rem-cycle/pulse.yaml` (`active_attention` and
+     `connections_and_tensions`).
+   - Only propose a new durable `RESEARCH.md` domain when a theme clears a high
+     program-level bar:
+     - Sustained across **≥30 days** in `pulse.yaml` (or anchored to an active
+       grant/project with no `RESEARCH.md` domain), AND
+     - Represents a durable lab direction (grant/funding altitude), **not** a
+       transient technique, single paper, or short-lived experiment, AND
+     - Not already tracked in `proposed_tier3` as `pending` or `declined`.
+   - Never write Tier 3 candidates into `RESEARCH.md`. Record new proposals in
+     `proposed_tier3` (`status: pending`) and include them in the delivered
+     report with proposed 3-line entry text and concrete vault links.
 
-4. **Tier 3 — propose derived topics.** Look for research activity with
-   no RESEARCH.md home:
-   - Concept pages created since the last run that cluster (3+ pages
-     sharing a theme) without mapping to an existing domain.
-   - Ingestion patterns: a burst of paper pages on a theme not covered
-     by any active domain.
-   - Hypotheses or notes that have attracted 3+ supporting paper links
-     without a project to anchor them.
-   For each candidate, include it in the job's **delivered report** as a
-   "Derived topic candidates" section: the proposed RESEARCH.md entry text,
-   the evidence (the pages and their links), and the reasoning. Never write
-   tier-3 topics into RESEARCH.md directly — your human confirms in
-   conversation and the entry lands on the next run (or immediately).
+5. **Validate, update cursor, and close out via `git-ops`.**
+   - Patch `RESEARCH.md` section by section. Verify:
+     - Total line count is `< 200` lines.
+     - Every `[[...]]` wikilink in `RESEARCH.md` resolves to an existing `.md`
+       file on disk.
+     - Header `Last refresh:` date is updated only if `RESEARCH.md` actually
+       changed (or on an explicit waking refresh).
+   - If `RESEARCH.md` changed OR new `reported_flags` / `proposed_tier3` were
+     recorded, update `docs/research-refresh-state.yaml` (`last_run_at`,
+     `last_commit` = pre-run `HEAD`, updated `reported_flags` / `proposed_tier3`)
+     and close out through `skills/git-ops/SKILL.md`, staging **ONLY**
+     `RESEARCH.md` and `docs/research-refresh-state.yaml`.
+   - If `RESEARCH.md` required **zero** edits and no new flags or proposals were
+     found, do not create a churn commit merely to bump `last_run_at`.
 
-5. **Write and log.** Patch RESEARCH.md section by section (never
-   regenerate the file). Update the `Last refresh:` line in the header.
-   Update the cursor (`research_topics.last_run`). The git commit is the
-   audit record — no separate ledger entries.
-   Close RESEARCH.md and its owned cursor change through `skills/git-ops/SKILL.md`.
-   Describe the actual research-state change in the subject; put verified counts
-   and unaccepted proposals in the body/report, not a generic date-only title.
-
-6. **Report.** A compact summary: entries added, entries enriched,
-   derived-topic candidates (with evidence), flags raised. This is the job's
-   deliverable output.
-
-## What this guarantees
-
-- RESEARCH.md never silently drifts from the brain — tier 1 and tier 2
-  keep it synchronized with explicit activity.
-- No inferred topic enters the research program's state file without
-  your human's explicit approval — tier 3 candidates are reported with
-  evidence attached, never written.
-- Every automatic write is revertible (commit history).
-- Contradictions surface as flags, not silent edits.
+6. **Deliver (silent by default on scheduled runs).**
+   - **Scheduled cron run:**
+     - If there are **zero new Tier 3 domain proposals** AND **zero new flags**,
+       respond with exact literal `[SILENT]` (and nothing else — no commentary,
+       no markdown wrapper). Routine Tier 1/2 syncs stay quiet in Telegram; git
+       history is the audit trail.
+     - If there is **≥1 new Tier 3 domain proposal** or **≥1 new flag**, output
+       a crisp report containing only: brief 1-line summary of any Tier 1/2 sync
+       committed, the new flag(s) needing a human call, and/or the new Tier 3
+       candidate(s) with evidence links.
+   - **On-demand waking request:** Always reply concisely in conversation with
+     what changed (or confirm `RESEARCH.md` is already current), any new flags,
+     and any Tier 3 candidates.
 
 ## Anti-patterns
 
-- **Regenerating RESEARCH.md wholesale.** The file carries curated
-  framing (your human's voice in entry text). Patch sections; preserve
-  hand-written lines that are still accurate.
-- **Treating synthesis-created pages as tier 1.** A project page born
-  from topic-synthesis is an inference, not an explicit artifact —
-  wrong tier.
-- **Guessing status transitions.** A deadline that passed is a flag,
-  not a `dropped`. A missing decision is a flag, not a `not-funded`.
-- **Letting the publication pipeline go stale silently.** If no
-  `status: preprint` papers exist, say so in the section rather than
-  leaving a placeholder that looks like neglect.
-- **Proposing tier-3 topics without evidence.** A derived-topic candidate
-  must name the pages and links that justify the topic — a vibe is not
-  a proposal.
+- **Appending meeting chronicles into `RESEARCH.md`.** Tactical weekly/monthly
+  momentum lives in `docs/rem-cycle/PULSE.md` and `projects/*.md`; `RESEARCH.md`
+  rewrites domain state cleanly in place.
+- **Keeping historical unfunded/dropped grants in `RESEARCH.md`.** Those stay in
+  `grants/` where `grant-plan` and `brain-search` find them.
+- **Re-nagging unresolved flags month after month.** Respect `reported_flags` +
+  `source_commit` dedupe.
+- **Writing into `docs/rem-cycle/_state.yaml` or relying on retired legacy
+  rem-cycle queue, inbox, or decision files.**
+- **Touching or staging uncommitted human drafts.** Only committed history feeds
+  Tier 1, and only `RESEARCH.md` + `docs/research-refresh-state.yaml` are staged.
+- **Combining `[SILENT]` with prose** on a scheduled no-op/routine run.
