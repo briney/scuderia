@@ -11,14 +11,14 @@ triggers:
   - "citation audit"
   - "recompute importance"
 eval_contract:
-  goal: Report and repair authorized brain-health defects while preserving scoped phase behavior and unfinished ingestion state.
+  goal: Report and repair authorized brain-health defects on demand while preserving unfinished ingestion state and replaceable paper pages.
   dimensions:
     - "COVERAGE — each requested health dimension is inspected and reported"
     - "SAFETY — repairs preserve source content and require verified relationships"
     - "SCOPE — pending ingests are counted, not completed or reclassified by maintenance"
   hard_fails:
     - Marking an unscanned dimension clean or treating queued bodies as absent by assumption.
-    - Deleting pages without authorization or exceeding the scheduled phase scope.
+    - Deleting pages without authorization.
 ---
 
 # Maintain — brain health checks
@@ -29,17 +29,17 @@ dimensions, fixing what is safe to fix and reporting the rest. This is the
 **broad-scope** member of the audit cluster; see `RESOLVER.md` "Audit
 cluster" for the scope split — frontmatter shape lives in
 `frontmatter-guard`, citation-claim health lives in `citation-fixer`, and
-this skill chains into them when their narrower bug class surfaces. It also
-serves as the `rem-cycle` delegate for **phase 1 (hygiene)** and **phase 7
-(importance recompute)** — see *As a rem-cycle phase* below.
+this skill chains into them when their narrower bug class surfaces. Structural
+maintenance is standalone / on-demand (or run by a separate periodic
+housekeeping job) and is **distinct from `rem-cycle`** (`rem-cycle` owns
+cognitive consolidation, never janitor work).
 
 > **Conventions:** `skills/conventions/quality.md` (citations, forward linking, the
 > notability gate), `skills/conventions/graph-and-links.md` (the edge forms, derived
-> backlinks), `skills/conventions/importance-scoring.md` (the salience score),
+> backlinks, durable layer owns edges to replaceable `papers/`),
+> `skills/conventions/importance-scoring.md` (the salience score),
 > `_brain-filing-rules.md` (where a page belongs),
-> `skills/conventions/capabilities.md` (the harness contract),
-> `skills/conventions/rem-cycle-contract.md` (the phase result + binary commit gate, when
-> run as a rem-cycle phase).
+> `skills/conventions/capabilities.md` (the harness contract).
 
 ## Capabilities
 
@@ -81,16 +81,14 @@ A page with no inbound links — nothing in the corpus references it.
 
 A wikilink or typed edge pointing to a `kind/slug` that has no file.
 
-- **Exclude `authors:` edges to un-promoted people.** A paper's `authors:` list
-  points at `people/<slug>` for every author, and most have no page by design —
-  the ledger tracks them (`author-ledger.md`, `graph-and-links.md`). These are
-  **not** dead links; counting them inflates the metric ~15×. Scan the other
-  edge types and body wikilinks.
-- **Fix or flag by tier:** retargeting a wrong slug to an **existing** page is a
-  mechanical **auto** `dead-link-fix`. A link whose target *should exist but does
-  not* is `target_exists: false` → **propose** creating it (the slug is a guess),
-  never auto (`rem-cycle-contract.md`). A wrong link with no right target →
-  propose removing the edge.
+- **Exclude `authors:` edges to un-promoted people** (and note that replaceable
+  `papers/*.md` carry `authors: []` and `links: []` by design; `graph-and-links.md`).
+  Scan durable-layer edges and body wikilinks (`concepts/`, `hypotheses/`,
+  `projects/`, `grants/`, `methods/`, `notes/`, `interactions/`).
+- **Fix or flag:** retargeting a wrong slug to an **existing** page is a
+  mechanical fix. A link whose target *should exist but does not* is kept as a
+  signal or reported to your human. A wrong link with no right target is flagged
+  for removal.
 
 ### Missing forward-links
 
@@ -170,52 +168,11 @@ Report findings as a table, one row per dimension:
 [Anything that requires your human's decision — deletions, ambiguous re-filings.]
 ```
 
-## As a rem-cycle phase
-
-When the `rem-cycle` orchestrator invokes this skill as a phase (not a standalone
-health check), it runs under `skills/conventions/rem-cycle-contract.md` and changes what
-runs, what commits, and what it emits:
-
-- **Scope.** The orchestrator passes `scope` — `hygiene` (phase 1: every
-  dimension above *except* importance) or `importance` (phase 7: the recompute
-  pass only). Cadence drives it — hygiene runs nightly, importance weekly — so
-  run **only** the requested dimensions, not the whole sweep.
-- **Binary gate (2026-08-15).** Every change either **commits** (`committed[]`)
-  or **drops** (counted in `metrics.dropped`). No propose lane, no queue.
-- **Commit** — mechanical, evidence-backed fixes: a missing-forward-link
-  wikilink to an existing page (`category: forward-link`), a dead-link
-  **retarget** to an existing page (`dead-link-fix`), filing normalization, a
-  tag merge whose synonymy is certain (`tag-merge`; its `target` is the tag,
-  not a page), a staleness note appended to a stale page (`stale-note` —
-  append, never delete; this phase never deletes anything).
-- **Drop** — an ambiguous re-file, a tag merge whose synonymy is uncertain, an
-  uncertain retarget. Counted, never queued.
-- **Importance recompute (binary):** commit every recompute regardless of swing
-  size, EXCEPT a *downward* recompute of a page tagged `seminal` /
-  `key-citation` (or pinned / identity) — skip the write and count it in
-  `metrics.protected_skips`; a signal-based recompute can legitimately want to
-  decay a globally-seminal paper the corpus has not yet linked, and the
-  protection rule simply refuses. A recompute rounding to the same 2-decimal
-  value is a **no-op**: don't write, count only in `metrics.recomputed`. The
-  recompute is a holistic judgment over the three signals
-  (`importance-scoring.md`), not a formula.
-- **Output.** Emit the raw-YAML phase result (`rem-cycle-contract.md`; no Markdown fences in the file) — not
-  the health-report table. Populate `metrics` with the counts the health delta
-  needs: for `hygiene`, `orphans` / `dead_links` / `pending_stubs` /
-  `unknown_status` / fixes applied; for
-  `importance`, `recomputed` / `moved_up` / `moved_down` / `swings_over_0.3` /
-  `max_abs_delta` (a distribution, not a bare mean — an up/down wash hides in a
-  mean). No `cursor` (this phase is not cursor-driven).
-- **No chaining.** Each phase is its own cron job — do **not** spawn
-  `frontmatter-guard`, `citation-fixer`, or `restructure-thin-page` here.
-  Surface their bug classes as `notable:` entries and move on.
-
 ## Anti-patterns
 
 - Marking a dimension clean without actually scanning it.
-- In phase mode: running dimensions outside the requested `scope`, chaining into
-  another skill, or emitting the health-report table instead of the phase result.
-- Editing a page without reading it in full first.
+- Editing a page without reading it in full first, or mutating replaceable
+  `papers/*.md` to add synthesis edges (`graph-and-links.md`).
 - Deleting an orphan page instead of checking whether it just needs a link.
 - Deleting any page without confirmation.
 - Batch-fixing missing links without verifying each relationship is real.

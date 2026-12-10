@@ -22,7 +22,7 @@ document. This skill sets what the project should be and how the prose
 should sound, independent of format.
 
 The portfolio of candidate projects — their maturity, funder state,
-and history — lives in the brain at `concepts/foundation-ready-projects.md`.
+and history — lives in the brain at `notes/foundation-ready-projects.md`.
 This skill covers the craft; that page holds the live state.
 
 > Prose in any produced document is governed by `STYLE.md`. The

@@ -25,10 +25,10 @@ eval_contract:
 
 # cron-operations — operating and troubleshooting the instance's cron jobs
 
-The instance runs a fleet of scheduled cron jobs: the rem-cycle tiers (nightly /
-weekly / monthly), the Granola meeting sync, the standing scans
+The instance runs a fleet of scheduled cron jobs: the daily `rem-cycle`
+cognitive consolidation job, the Granola meeting sync, the standing scans
 (monitor-the-situation, funding-sweep), and the no_agent script jobs
-(feed-refresh, qmd-reindex, drop-watcher). When one fails, the failure is almost
+(paper-ingest drain, qmd-reindex, drop-watcher). When one fails, the failure is almost
 never in the job's *content* skill (rem-cycle, granola-meeting-sync) — it is in
 the cron *operational* layer: model resolution, delivery, or the environment.
 This skill is that operational layer. The content skills are loaded by the job;
@@ -116,15 +116,24 @@ failure to clear):
 runtime where it was a config option — `cron.model_drift_guard: false` in
 that profile's config.yaml (only the literal YAML boolean `false` disables
 it; set via direct YAML surgery, not `hermes config set`, per the
-hermes-config-editing skill). The intended end state holds on every runtime
-version: agent jobs follow the global default. Verify per-job model/provider
-pins and snapshots are null and no cron-fleet override changes that resolution.
-The user accepts the spend risk of changing the global default. Removing the
-old guard option does not establish this end state: newer runtimes still
-create snapshots. Check actual resolution when creating or editing jobs;
+hermes-config-editing skill). Ordinary agent jobs follow the global default:
+verify their per-job model/provider pins and snapshots are null and no
+cron-fleet override changes that resolution.
+
+**Explicit carve-out — intentionally operator-pinned jobs (e.g. `rem-cycle`):**
+Jobs that your human explicitly pinned to a trusted frontier model/provider
+(such as `rem-cycle`, which has write authority over living synthesis pages and
+relies on Hermes's pinned-job isolation from `fallback_providers`) MUST keep
+their explicit `--provider` / `--model` / `--reasoning-effort` pin. Never
+unpin or clear an intentional operator pin during troubleshooting without
+explicit authorization from your human.
+
+The user accepts the spend risk of changing the global default on unpinned jobs.
+Removing the old guard option does not establish this end state: newer runtimes
+still create snapshots. Check actual resolution when creating or editing jobs;
 do not change existing overrides without authorization.
-**Do not "fix" a future model change by re-pinning jobs or re-enabling a
-guard.** If inference config looks drifted, that is the intended state.
+**Do not "fix" a future model change by re-pinning unpinned jobs or re-enabling a
+guard.** If inference config looks drifted on an unpinned job, that is the intended state.
 
 **Validate incrementally** (your human's standing preference): clear + live-fire
 *one* light/idempotent job first (`cronjob action=run <job_id>`; confirm

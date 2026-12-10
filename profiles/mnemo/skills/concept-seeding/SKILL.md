@@ -86,7 +86,7 @@ in the vault — it fetches nothing.
    `ask-user` approval pattern) before doing anything, not a basis to
    proceed or to skip. If your human confirms a re-run is wanted, proceed
    with the fold-don't-duplicate discipline below; if not, ongoing concept
-   maintenance belongs to `concept-synthesis` and the rem-cycle phases, not
+   evolution belongs to `rem-cycle` (and on-demand `topic-synthesis`), not
    to a second bootstrap. Proceeding is the human's explicit call, not a
    default.
 
@@ -134,8 +134,8 @@ in the vault — it fetches nothing.
 
 5. **Wire the applied layer & map** *(the mind).* Add `rests_on: [concepts/...]`
    to the projects/grants that draw on each concept (forward edge on the child).
-   Refresh `concepts/README.md` and tier the new set by **calling
-   `concept-synthesis`** (its map + tiering machinery — do not reimplement). Then
+   Refresh `concepts/README.md` directly as a clean topical cluster and
+   genealogy map (no legacy tier counters; `synthesis-layer-pages.md`). Then
    your human does one batched page-level review covering the authored concepts *and*
    the `rests_on` edits together.
 

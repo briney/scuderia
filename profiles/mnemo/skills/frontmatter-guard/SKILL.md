@@ -136,34 +136,10 @@ have it open in Obsidian. If it was, hold rather than clobber.
   flagged for a human and why.
 - State how many files a repair pass will touch *before* running it.
 
-## As a rem-cycle phase
-
-Invoked by the orchestrator as part of **phase 1 (hygiene)**, this skill runs
-under `skills/conventions/rem-cycle-contract.md`:
-
-- **Binary gate (2026-08-15).** Every repair either **commits** (`committed[]`,
-  `category: frontmatter-fix`) or **drops** (counted in `metrics.dropped`).
-  There is no propose lane and no queue.
-- **Commit** — every mechanical repair: `MISSING_CLOSE`, `NULL_BYTES`,
-  `NESTED_QUOTES`, `KIND_MISMATCH` (set the field to match the directory), a
-  tractable `YAML_PARSE`, a missing spine field whose value is mechanically
-  derivable (kind from directory, slug from filename, title from first
-  heading), a filing **move** (`git mv` to the correct page-kind directory,
-  rewriting inbound refs in the same commit), and a **slug-form correction**
-  (same — rewrite every inbound `[[slug]]` in the same commit). All are
-  git-reversible.
-- **Drop** — anything whose correct value is not mechanically derivable: an
-  ambiguous `YAML_PARSE`, a `MISSING_OPEN` / `EMPTY_FRONTMATTER` page whose
-  content yields no spine values. Counted in `metrics.dropped`, never queued.
-- **Output.** Emit the raw-YAML phase result — `committed[]`, `notable[]`,
-  `metrics` (`pages_scanned`, counts per validation class, `fixes_applied`,
-  `dropped`); no `cursor`. No chaining — surface a slug/identity duplicate as a
-  `notable:` entry for `entity-resolution` rather than acting on it.
-
 ## Anti-patterns
 
-- `MISSING_OPEN` / `EMPTY_FRONTMATTER` with no derivable spine values — drop and
-  count; never invent page content to fill them.
+- `MISSING_OPEN` / `EMPTY_FRONTMATTER` with no derivable spine values — flag
+  for a human; never invent page content to fill them.
 - A filing move or slug rename WITHOUT rewriting inbound references in the same
   commit — the rewrite is part of the repair.
 - Rewriting `kind` to silence a `KIND_MISMATCH` when the page is actually in the

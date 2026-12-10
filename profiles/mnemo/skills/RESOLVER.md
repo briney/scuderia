@@ -40,7 +40,6 @@ mid-conversation: grounding a claim, checking the literature, sharpening a map.
 | "What do we know about", "tell me about", "background on", a graph/relationship question | `skills/query/SKILL.md` |
 | "Verify this claim", "is this study real", "check this paper", "trace this to source" | `skills/academic-verify/SKILL.md` |
 | "What's new about", "current state of", "what changed", literature scan | `skills/literature-research/SKILL.md` |
-| "Synthesize my concepts", "find patterns across my notes", "build my intellectual map", "trace how this idea evolved" | `skills/concept-synthesis/SKILL.md` |
 | "Synthesize what we know about", "build a concept page on", "what does the brain say about", "consolidate the papers on" | `skills/topic-synthesis/SKILL.md` |
 | "Deep literature dive", "comprehensive literature review of", review-anchored deep exploration with synthesis | `skills/literature-dive/SKILL.md` |
 
@@ -81,7 +80,6 @@ silence what does not, escalate with stakes.
 | Trigger | Skill |
 |---|---|
 | Daily briefing, "what's happening today", deadline status | `skills/briefing/SKILL.md` |
-| Weekly synthesis digest — the PUSH: precipitated hypotheses + concept `## Shifts`, archived to `docs/rem-cycle/briefings/` ("weekly synthesis briefing", "what precipitated this week"); the weekly *intellectual* digest, distinct from the daily *attention* `briefing` | `skills/synthesis-briefing/SKILL.md` |
 | Standing publication sweep — recent papers across the research program's interests | `skills/literature-sweep/SKILL.md` |
 | Standing change-detection watch — "monitor / watch for / notify me when X happens"; maintains `MONITORS.md` and sweeps structured open-API sources daily for a significant new hit | `skills/monitor-the-situation/SKILL.md` |
 | Morning prep, meeting context, planning the day | `skills/daily-task-prep/SKILL.md` |
@@ -115,16 +113,11 @@ Filling the knowledge graph, and keeping it healthy.
 | Create or update a person / institution page | `skills/enrich/SKILL.md` |
 | Restructure a raw-text or stub page into a useful one | `skills/restructure-thin-page/SKILL.md` |
 | Draw a relationship or process as a diagram — "make a diagram", "flowchart", "visualize the pipeline" (renders as a Mermaid block in Obsidian; sidecar to the page-authoring skills, never standalone) | `skills/mermaid-diagrams/SKILL.md` |
-| Deep semantic re-linking — re-read pages against the current graph and add forward edges that weren't possible at ingest ("link this page", "re-link the brain") | `skills/retroactive-linking/SKILL.md` |
-| Bootstrap the concept layer — one-time backward distillation of umbrella concepts from the existing projects/grants/papers ("seed the concept layer", "distill concepts from the grants"); a populated concept layer first triggers a human confirmation, not a re-run. Distinct from `concept-synthesis` (which dedups/tiers/maps ambient idea-stubs) | `skills/concept-seeding/SKILL.md` |
-| Update concepts from recent papers — the autonomous reinforce pass that appends **facts-only** `## Shifts` evidence entries (what a source showed, cited; no opinion) ("reinforce the concepts", "what recent papers moved our concepts"); runs as rem-cycle phase 6 or standalone. The directed lane (an explicit concept call-out at ingest) lives in `paper-ingest` | `skills/reinforce/SKILL.md` |
-| Single highest-value attention target — the daily intersect pass; scans the whole brain and surfaces ONE cross-cutting thing (a hypothesis to consider, a grant idea, a dive-trigger) into the dream report's "One thing" section, labeled opinion, never a page ("find concept intersections", "what's the one thing I should look at", "surface the highest-value idea"); rem-cycle phase 8 or standalone | `skills/intersect/SKILL.md` |
-| Concept-stub coalescence — the weekly pass that reads `is_concept_stub: true` notes and (≥3 independent signals + "so what") auto-aggregates a cluster into a `concept` page — facts only, never a hypothesis ("coalesce the concepts", "which stubs should become concepts"); rem-cycle phase 5c or standalone. Distinct from `intersect` (below) | `skills/concept-coalesce/SKILL.md` |
-| Shard a large list across `delegate_task` batches — the dispatch/yield/verify loop any multi-batch campaign shares (enrichment sweeps, deep dives, corpus backfills, rem-cycle phases); loaded alongside the consuming skill's domain-specific phase | `skills/batch-drain/SKILL.md` |
-| Scheduled offline consolidation — "run a rem cycle", "dream", the nightly/weekly/monthly maintenance jobs, each phase its own cron job writing a machine-readable result, with a thin aggregator assembling the dream report | `skills/rem-cycle/SKILL.md` |
-| Duplicate/merge/split of the identity-keyed kinds + the author ledger — "find duplicate pages", "dedupe the brain", "audit the author ledger", "are these two the same" | `skills/entity-resolution/SKILL.md` |
+| Bootstrap the concept layer — one-time backward distillation of umbrella concepts from existing projects/grants/papers ("seed the concept layer", "distill concepts from the grants"); confirms before re-running over a populated layer | `skills/concept-seeding/SKILL.md` |
+| Shard a large list across `delegate_task` batches — the dispatch/yield/verify loop any multi-batch campaign shares (enrichment sweeps, deep dives, corpus backfills); loaded alongside the consuming skill's domain-specific phase | `skills/batch-drain/SKILL.md` |
+| Offline cognitive consolidation & living brain pulse — "run a rem cycle", "dream", "consolidate the brain", "refresh concepts", "show the pulse", "what's the one thing I should look at"; one daily silent session (with Sunday deep beat) updating `concepts/`, open `hypotheses/` evidence, and `docs/rem-cycle/pulse.yaml` + `PULSE.md` | `skills/rem-cycle/SKILL.md` |
+| Duplicate/merge/split of the identity-keyed kinds (`paper`, `person`, `institution`, `method`) — "find duplicate pages", "dedupe the brain", "are these two the same" | `skills/entity-resolution/SKILL.md` |
 | Contradictions + expired facts — "find contradictions", "check consistency", "conflicting claims", "stale facts", "audit the hypothesis graph" | `skills/consistency-check/SKILL.md` |
-| Concept-thesis ripeness — "refresh the concepts", "which concepts outran their thesis"; in the scheduled rem-cycle (phase 5b) a detection-only pass that emits `notable:` signals and never drafts, while standalone it is explicitly authorized to draft the refreshed Thesis in conversation with your human | `skills/concept-refresh/SKILL.md` |
 | Semantic literature search beyond keyword templates — "semantic literature search", "keyword search missed papers"; Paperclip CLI reference companion for the retrieval skills | `skills/paperclip-search/SKILL.md` |
 
 ### Reference-corpus cluster
@@ -162,13 +155,12 @@ Three skills share the "audit the brain" job, separated by *scope*:
 Run one when the problem class is known; run `maintain` when the
 question is "is the brain healthy?"
 
-**Linking depth.** `maintain`'s *missing-forward-links* dimension is the
-cheap, inline pass — a verbatim, unlinked mention on a page it happens to
-read. `retroactive-linking` (brain-building, above) is the deep,
-cursor-driven pass that *generates* non-verbatim candidates (semantic
-neighbours, shared-neighbour pairs, co-citation) and rotates over the whole
-corpus. `maintain` chains into it for the deep pass, as it chains into the
-two audit skills.
+**Linking scope.** `papers/*.md` are replaceable source artifacts (`links: []`);
+durable outward links live on `concepts/`, `hypotheses/`, `projects/`,
+`grants/`, `methods/`, `notes/`, and `interactions/` (`graph-and-links.md`).
+`maintain` handles on-demand structural link/orphan audits across non-paper
+pages; `rem-cycle` maintains living synthesis links on `concepts/` and open
+`hypotheses/`.
 
 | Trigger | Skill |
 |---|---|
@@ -213,10 +205,10 @@ two audit skills.
 - `skills/conventions/quality.md` — citations, forward-only linking, the notability gate
 - `skills/conventions/author-ledger.md` — curated `people/` policy and derived author-candidate discovery (`people/_ledger.yaml` retired)
 - `skills/conventions/paper-stubs.md` — shared request shape and external queue behavior
-- `skills/conventions/rem-cycle-contract.md` — the rem-cycle phase interface: structured phase result, the binary commit gate, run mode, protected classes
+- `skills/conventions/rem-cycle-contract.md` — the single-job cognitive-consolidation contract: ownership matrix, pre-flight, `pulse.yaml` & `PULSE.md` schemas, consumer tracking, silent delivery
 - `skills/conventions/test-before-bulk.md` — never batch without testing one first
 - `skills/conventions/skill-hygiene.md` — the eval contract, no-regression law, and change-scoped verification; governs skill maintenance
-- `skills/conventions/concept-stub-capture.md` — capture-cheap/decide-later: file transient ideas as `is_concept_stub: true` notes, defer the concept/hypothesis judgment to `concept-coalesce`
+- `skills/conventions/concept-stub-capture.md` — capture-cheap/decide-later: file transient ideas as `is_concept_stub: true` notes, read organically by `rem-cycle` without mutating `notes/`
 - `skills/_brain-filing-rules.md` — where a new page goes
 - `skills/_output-rules.md` — output quality standards
 
@@ -244,87 +236,55 @@ When multiple skills could match:
    drains the same external queue for many requested papers. One paper to ingest
    → `paper-ingest`; "process queued grant citations" → `ingest-pending-papers`.
    Both use the same runner; Telegram messages retain the existing profile route.
-7. **The four "what does the brain know about X" skills.** They differ on
+7. **The three "what does the brain know about X" skills.** They differ on
    *source*, *output*, and *durability*:
    - `query` — answers conversationally from the brain, files nothing.
      Use for a one-shot question that needs an answer right now.
    - `literature-research` — scans for *new* external literature on the
      topic; files a `note` with the delta against what the brain holds.
      Use when the question is "what's new about X."
-   - `concept-synthesis` — dedupes and tiers your human's *own* `concept` and
-     `note` stubs over time. Operates on his intellectual history, not on
-     the literature. Use for "synthesize my concepts," "find patterns
-     across my notes."
    - `topic-synthesis` — consolidates many `paper` pages into one
-     durable `concept` or `hypothesis`. Operates on the literature
-     already in the brain. Use when the question warrants a permanent
-     page, not a conversational answer.
-8. `maintain` adds an obvious inline link (a verbatim mention on a page it is
-   already reading); `retroactive-linking` runs the systematic, semantic
-   re-linking pass over the corpus (non-verbatim candidates, cursor rotation).
-   One page's obvious gap → `maintain`; "re-link the brain", or the deep pass,
-   → `retroactive-linking`.
-9. `maintain` is a single, on-demand health sweep you read the results of now;
-   `rem-cycle` is the scheduled machinery that *runs* maintenance phases
-   (including `maintain` and `retroactive-linking`) as separate per-phase cron
-   jobs and assembles a
-   dream report in `docs/rem-cycle/`. "Is the brain healthy right now?" →
-   `maintain`; "run the nightly/weekly consolidation", "dream" → `rem-cycle`.
-10. `remind` and `daily-task-manager` both create time-based nudges, but split
-    by *scope and weight*: `daily-task-manager` creates `task` pages for
-    research-program deliverables with deadlines (grant submissions, progress
-    reports, paper submissions) that `briefing` tracks. `remind` creates a
-    cron job + a log line in `working-docs/reminders-log.md` for lightweight
-    operational nudges ("check if Spark is running", "follow up on that email")
-    that don't warrant a brain page. Research deadline with a deliverable →
-    `daily-task-manager`; "remind me to X at TIME" with no deliverable →
-    `remind`. A reminder can be promoted to a task if it turns out to be
-    research-program-relevant.
-11. `concept-synthesis` and `entity-resolution` both merge duplicates and share
-    the merge mechanism (`aliases:`, fold edges), but split by *kind*:
-    `concept-synthesis` dedupes `concept` / `note` pages (your human's ideas);
-    `entity-resolution` dedupes the identity-keyed kinds (`paper`, `person`,
-    `institution`, `method`) and the author ledger, and additionally *splits*
-    an entry that fused two people. Duplicate concept → `concept-synthesis`;
-    duplicate paper/author/ledger entry → `entity-resolution`.
-12. Three "is the brain internally OK?" audits split by defect: `maintain`'s
+     durable `concept` or `hypothesis` on a named topic. Operates on the
+     literature already in the brain. Use when the question warrants a
+     permanent page on demand, not a conversational answer.
+8. `maintain` vs. `rem-cycle`: `maintain` is structural brain health (orphans,
+   dead links, citation/frontmatter audits on demand or in a separate periodic
+   housekeeping job); `rem-cycle` is cognitive consolidation (evolving living
+   `concepts/` syntheses, open `hypotheses/` evidence, and `docs/rem-cycle/pulse.yaml`
+   + `PULSE.md`). "Is the brain healthy right now?" → `maintain`; "run a rem
+   cycle / consolidate / show the pulse / what's the one thing I should look
+   at" → `rem-cycle`.
+9. `remind` and `daily-task-manager` both create time-based nudges, but split
+   by *scope and weight*: `daily-task-manager` creates `task` pages for
+   research-program deliverables with deadlines (grant submissions, progress
+   reports, paper submissions) that `briefing` tracks. `remind` creates a
+   cron job + a log line in `working-docs/reminders-log.md` for lightweight
+   operational nudges ("check if Spark is running", "follow up on that email")
+   that don't warrant a brain page. Research deadline with a deliverable →
+   `daily-task-manager`; "remind me to X at TIME" with no deliverable →
+   `remind`. A reminder can be promoted to a task if it turns out to be
+   research-program-relevant.
+10. `entity-resolution` vs. `rem-cycle` dedup: `entity-resolution` dedupes the
+    identity-keyed kinds (`paper`, `person`, `institution`, `method`) and
+    splits fused person pages; `rem-cycle` (weekly deep pass) dedupes and
+    merges near-duplicate `concept` pages. Duplicate paper/person/institution
+    → `entity-resolution`; duplicate concept → `rem-cycle`.
+11. Three "is the brain internally OK?" audits split by defect: `maintain`'s
     stale-pages = a body whose **synthesis lags** new evidence; `citation-fixer`
     = a claim with **no source**; `consistency-check` = a claim that **conflicts**
     with another or has **expired** (contradictions + time-sensitive staleness,
-    incl. the hypothesis `supports:`/`refutes:` graph). Out-of-date synthesis →
-    `maintain`; missing citation → `citation-fixer`; contradiction / stale fact →
-    `consistency-check`.
-13. `concept-seeding` and `concept-synthesis` both author `concept` pages but
-    differ by job and timing: `concept-seeding` is the **one-time bootstrap** that
-    distills umbrella concepts *backward* from the applied corpus
-    (`projects/` / `grants/` / `papers/`) into a near-empty layer; `concept-synthesis`
-    is the **ongoing** dedup / tier / map over ambient idea-stubs (and is the skill
-    `concept-seeding` *calls* for its Phase-5 map refresh). "Seed" / "bootstrap" /
-    "distill from the grants" against an empty `concepts/` → `concept-seeding`;
-    "synthesize my concepts" / "tier" / "build my map" over existing stubs →
-    `concept-synthesis`.
-14. The concept-layer skills split by *what they do to a concept*: `concept-seeding`
-    **creates** the layer (one-time bootstrap); `concept-synthesis` **curates**
-    ambient stubs (dedup / tier / map); `reinforce` **updates** existing concepts'
-    `## Shifts` from new papers (appends facts-only evidence entries); `intersect`
-    **ranks** — surfaces the single highest-value cross-cutting attention target (as
-    labeled opinion, never a page); `topic-synthesis` builds a durable synthesis
-    **page** on a named topic. Note that **no autonomous skill creates a
-    hypothesis** — hypotheses fall out of conversation with your human only.
-    "What recent papers moved our concepts" / "reinforce the concepts" →
-    `reinforce`; "what's the one thing I should look at" / "surface the
-    highest-value idea" → `intersect`; otherwise per rules 11 and 13.
-15. `synthesis-briefing` and `rem-cycle`'s dream report both live under
-    `docs/rem-cycle/` and read like "the weekly report", but split by audience: the **dream report**
-    (`history/<date>.md`) is *a ten-second glance* — One thing + Done + a
-    Machinery note only when something broke —
-    for confirming the dream ran and spending your attention on the one thing; the
-    **synthesis briefing**
-    (`briefings/<week>.md`) is *reading-shaped* — the week's precipitated hypotheses
-    and concept movements, for your human to act on. "Did the cycle run / what did it do"
-    → `rem-cycle`; "what precipitated this week" / "weekly synthesis briefing" →
-    `synthesis-briefing`.
-16. `conversation-capture` vs. the ambient/atomic captures. `signal-detector`
+    incl. the hypothesis `supports:`/`refutes:` graph stored on `hypotheses/`).
+    Out-of-date synthesis → `maintain`; missing citation → `citation-fixer`;
+    contradiction / stale fact → `consistency-check`.
+12. `concept-seeding` vs. `rem-cycle` vs. `topic-synthesis`: `concept-seeding`
+    is a one-time human-gated bootstrap from projects/grants onto an empty
+    `concepts/` directory; `rem-cycle` is the ongoing cognitive consolidation
+    loop that organically creates, evolves, and links `concepts/` plus updates
+    `docs/rem-cycle/pulse.yaml` & `PULSE.md`; `topic-synthesis` builds a
+    durable `concept` or `hypothesis` page on demand for one named topic. No
+    autonomous skill creates a `hypothesis` — candidate hypotheses surface in
+    `pulse.yaml` and are promoted in waking conversation with your human.
+13. `conversation-capture` vs. the ambient/atomic captures. `signal-detector`
     captures the *atoms* of thinking (a thesis, an objection, a framing) to
     `notes/` ambiently on every message, no trigger; `conversation-capture`
     captures the deliberate *thread-level* artifact on your human's trigger, as a
@@ -335,15 +295,3 @@ When multiple skills could match:
     participants; a `conversation` is a human↔mind
     discussion captured on request. Passing mention / single framing →
     `signal-detector`; considered whole on request → `conversation-capture`.
-17. `concept-coalesce` vs. `intersect` vs. `concept-synthesis` — the three
-    concept-layer *producers* split by **job, not source**. `concept-coalesce`
-    **fact-aggregates** a coalesced concept-stub cluster (`is_concept_stub: true`
-    notes, ≥3 independent signals + "so what") into a `concept` page — routine,
-    mechanical, facts-only, never a hypothesis. `intersect` **ranks** — the single
-    highest-value cross-cutting attention target across the whole brain, surfaced as
-    labeled opinion into the report, never a page. `concept-synthesis`
-    **dedups/tiers/maps** ambient idea-stubs across the whole corpus. A stub
-    cluster pointing at one recurring idea → `concept-coalesce`; "what's the one
-    thing I should look at" → `intersect`; organic dedup/tier/map over
-    `concept`+`note` stubs → `concept-synthesis`. And note: **no skill creates a
-    hypothesis** — hypotheses fall out of conversation with your human only.

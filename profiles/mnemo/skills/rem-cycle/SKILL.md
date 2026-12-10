@@ -1,170 +1,261 @@
 ---
 name: rem-cycle
 description: >
-  Offline consolidation of the knowledge graph — the "dreaming" counterweight to
-  waking write-and-move-on. Decomposed (Spec B): each maintenance phase is its own
-  cron job writing a machine-readable phase result; a thin aggregator job
-  assembles the dream report. This skill is the contract owner and the phase
-  registry — which job runs which phase, with which delegate. Runs nightly /
-  weekly / monthly, or on demand ("run a rem cycle", "dream",
-  "consolidate the brain").
+  Offline cognitive consolidation ("dreaming") — one cohesive daily session
+  (with a weekly Sunday deep beat) that digests active signals, evolves living
+  domain syntheses in concepts/, appends verified evidence to open hypotheses/,
+  and updates docs/rem-cycle/pulse.yaml and PULSE.md for downstream digests,
+  podcasts, sweeps, and waking chat. Runs silently on a pinned trusted frontier
+  model, or on demand ("run a rem cycle", "dream", "consolidate the brain",
+  "show the pulse", "what's the one thing I should look at").
 triggers:
   - "run a rem cycle"
   - "dream"
   - "consolidate the brain"
-  - "nightly maintenance"
-  - "weekly maintenance"
+  - "refresh concepts"
+  - "show the pulse"
+  - "what's the one thing I should look at"
+  - "what connections did rem-cycle find"
 eval_contract:
-  goal: Consolidate the graph offline without destroying information — every phase runs a binary commit gate, writes a verifiable raw-YAML result, and reports honestly.
+  goal: Consolidate newly arrived active vault signals into living concept syntheses, open-hypothesis evidence, and a validated pulse.yaml/PULSE.md state without modifying read-only surfaces.
   dimensions:
-    - "REGISTRY — one authoritative phase/delegate mapping consistent with the live schedule"
-    - "BINARY GATE — facts commit with post-edit evidence; opinion never writes; drops are counted"
-    - "ACCOUNTING — budgets, cursors, inbox, and lock discipline hold; missing phases are named"
-    - "SERIALIZATION — phase results are raw YAML; example fences are documentation only"
+    - "PERMISSIONS — writes only concepts/, open hypotheses/ evidence, and docs/rem-cycle/{_state.yaml,pulse.yaml,PULSE.md}"
+    - "GROUNDING — every synthesized claim and pulse entry cites real vault sources and preserves verbatim human quotes"
+    - "STATE_INTEGRITY — pulse.yaml passes render_pulse.py (preserving existing surfaced_in/used_in tags) and touched pages pass lint-frontmatter.py"
+    - "SCOPED_CLOSEOUT — commits only run-owned files prefixed rem-cycle(daily|deep): without sweeping unrelated working-tree edits"
   hard_fails:
-    - Re-introducing a proposal lane, mutation-confidence gate, or review queue.
-    - A scheduled read-only extraction delegate writing pages, or a primary writing another phase's result.
-    - Accepting a result without the contract-required edited-page evidence or verified numeric signal basis.
+    - Modifying papers/, USER/, SOUL.md, STYLE.md, RESEARCH.md, grants/, projects/, notes/, interactions/, methods/, people/, institutions/, tasks/, or conversations/.
+    - Dropping or resetting existing consumer surfaced_in / used_in tags in docs/rem-cycle/pulse.yaml.
+    - Writing uncited claims, inventing quotes, or performing external web fetches.
+    - Committing without passing render_pulse.py and scoped lint-frontmatter.py.
 ---
 
-# Rem-cycle — offline knowledge consolidation ("dreaming")
+# rem-cycle — offline cognitive consolidation ("dreaming")
 
-While waking, the mind optimizes for your human: fast answers, write-and-move-on. That
-is correct, but it accrues graph debt — pages under-linked because their targets
-came later, duplicates, stale facts. The rem-cycle is the counterweight: it runs
-when nobody is waiting and spends idle compute to make future retrieval better,
-**without ever destroying information**.
+`rem-cycle` is the brain's cognitive consolidation pass. Rather than doing
+structural janitor work (which belongs in upstream ingestion tools and a
+separate periodic maintenance job), `rem-cycle` spends focused frontier-model
+compute to synthesize new knowledge, strengthen durable cross-vault
+connections, and maintain a living meta-knowledge state (`docs/rem-cycle/pulse.yaml`
++ `PULSE.md`) that downstream producers — podcasts, interest-matched digests,
+sweeps, and waking conversations — read on their own cadence.
 
-> **Conventions:** `skills/conventions/rem-cycle-contract.md` (**read it first** — the
-> phase result file, the binary commit gate, the delegation pattern, notable
-> signals, protected classes, the `docs/rem-cycle/` artifacts),
-> `skills/conventions/graph-and-links.md` (forward-only edges),
-> `skills/conventions/importance-scoring.md` (signal-based salience, never use-decay),
-> `brain-ops` (never-blind-overwrite). Character: `SOUL.md`.
+> **Conventions:** `skills/conventions/rem-cycle-contract.md` (ownership
+> matrix, `pulse.yaml` & `_state.yaml` schemas, consumer tracking, silent
+> delivery), `skills/conventions/synthesis-layer-pages.md` (living concept
+> anatomy, `## Shifts` compaction, organic creation bar),
+> `skills/conventions/graph-and-links.md` (replaceable `papers/` vs. durable
+> outward edges), `skills/conventions/frontmatter.md`, `skills/conventions/quality.md`
+> (cite-or-flag, verbatim human quotes), `skills/brain-ops/SKILL.md`,
+> `skills/git-ops/SKILL.md`. Character: `SOUL.md`.
 
-## Architecture — the decomposed dream (Spec B)
+## Capabilities
 
-Each phase is its own Hermes cron job; a thin aggregator job assembles the dream
-report from phase-result files. There is no orchestrator process.
+- **Required:** `brain-read`, `brain-search` (semantic + keyword cross-vault
+  retrieval), `brain-write` (within write boundary below), `git-ops` (scoped
+  commit & push).
+- **Offline invariant:** Zero external network/web fetches. Everything
+  synthesized comes from committed vault pages (plus the local pre-flight
+  briefing packet).
 
-**The phase registry** — the single authoritative table. Live scheduling config
-is deployment truth for clock times, batches, and delivery; this registry names
-each job, its phase, its delegate, its cadence tier, and the result-file stem the
-aggregator reads. Do not duplicate or re-derive any of these elsewhere:
+## Strict write boundary
 
-| Job | Phase | Delegate | Cadence | Result stem |
-|---|---|---|---|---|
-| rem-hygiene | 1 Hygiene | `frontmatter-guard` + `maintain` (scope `hygiene`; pending-stub / `status:unknown` backlog detect-only) | nightly | `hygiene.yaml` |
-| rem-retro | 2 Retroactive linking | `retroactive-linking` (delegated shards) | nightly | `retro.yaml` |
-| rem-reinforce | 6 Reinforce | `reinforce` (delegated shards) — facts-only `## Shifts` appends | nightly | `reinforce.yaml` |
-| rem-intersect | 8 Intersect | `intersect` — single-item ranker; surface-only, never a page | nightly | `intersect.yaml` |
-| rem-report-nightly | 9 Report | this skill (aggregator) | nightly | — |
-| rem-entity-resolution | 3 Entity resolution | `entity-resolution` — verified duplicates merge; unverifiable pairs → notable or drop | weekly | `entity-resolution.yaml` |
-| rem-consistency | 4 Consistency & staleness | `consistency-check` — unambiguous stale tags commit; contradictions → notable | weekly | `consistency.yaml` |
-| rem-consolidation | 5 Consolidation | `concept-synthesis` + `topic-synthesis` — tier/map auto; exact-dup merges auto; ripeness → notable (never authored in the dream) | weekly | `consolidation.yaml` |
-| rem-concept-refresh | 5b Thesis refresh | `concept-refresh` — detect ≥3 shifts since `thesis_updated` → notable; never drafts | weekly | `concept-refresh.yaml` |
-| rem-coalesce | 5c Concept-coalesce | `concept-coalesce` — aggregate stub clusters into a `concept` (≥3 independent signals + "so what"; never a hypothesis) | weekly | `coalesce.yaml` |
-| rem-importance | 7 Importance recompute | `maintain` (scope `importance`) — commits recomputes except downward on seminal/key-citation/pinned (skip + count) | weekly | `importance.yaml` |
-| rem-report-weekly | 9 Report | this skill (aggregator) | weekly | — |
-| rem-full-sweep | Monthly sweep | cursor completion + schema/eval review | monthly | `full-sweep.yaml` |
-| rem-report-monthly | 9 Report | this skill (aggregator) | monthly | — |
+`rem-cycle` may **ONLY** create or modify:
 
-Live job settings determine the dates/times, item caps, delivery destinations,
-and model policy; do not alter them to match this registry. Nightly need not
-mean every calendar night. All working phases use the binary gate; intersect
-is surface-only and the report jobs own only reports/state.
+1. `concepts/*.md` and `concepts/README.md`
+2. Existing `status: open` pages in `hypotheses/*.md` — **append verified
+   evidence only** (`supports:`/`refutes:` + dated cited entry under
+   `## Evidence` / `## Log`; never auto-create, promote, or kill a hypothesis)
+3. `docs/rem-cycle/pulse.yaml`, `docs/rem-cycle/PULSE.md` (via `render_pulse.py`),
+   and `docs/rem-cycle/_state.yaml`
 
-## Run a phase
+**Strictly read-only (never edit in `rem-cycle`):** `papers/`, `USER/`,
+`SOUL.md`, `STYLE.md`, `RESEARCH.md`, `grants/`, `projects/`, `notes/`,
+`interactions/`, `methods/`, `people/`, `institutions/`, `tasks/`,
+`conversations/`.
 
-1. Read the phase skill, shared contract, and its deployment prompt. Check the
-   phase coordination lock before mutation. A fresh foreign lock (under 45
-   minutes) means skip and record its owner; never remove another job's lock.
-   Acquire the assigned lock with job name/timestamp and refresh it between
-   batches. Cleanup releases only this run's lock, including after failure.
-2. Select the bounded frontier from the phase's inbox/cursor rules. Existing
-   `stub-filled` packets matter: filling an old page does not add a Git file.
-   Reinforce's added-paper date window uses `--diff-filter=A`; ordinary
-   since-only history includes maintenance edits and falsely treats them as
-   new ingests (the 2026-07-15 flood failure). Respect inbox acknowledgements
-   and return the last processed cursor, not a frontier that was never read.
-3. Read `budgets.by_phase` and the job's item cap. Cheap scans are unbudgeted;
-   all LLM page reads, including delegates', count against `max_pages`, and
-   mutations against `max_mutations`. Report scanned/read/mutated separately.
-   Preserve protected pages, existing edges and frozen source text under the
-   shared contract. Never lower seminal/key-citation/pinned/identity importance.
-4. For scheduled retro/reinforce, load `batch-drain` and dispatch read-only
-   extraction shards with explicit inputs, procedure, budgets and return shape.
-   Discover the runtime schema/ceiling; yield, verify, then dispatch the next
-   wave and remainder. The primary validates source evidence and writes
-   serially. The separately invoked writable-shard skill is not a replacement
-   for this scheduled read-only role; it requires an explicit write assignment.
-5. Apply the binary gate: justified factual changes commit; uncertain work
-   drops and is counted. Verified duplicate merges retain the shared identity,
-   union and inbound-repair requirements. Opinion, hypotheses and Thesis/Frontier
-   drafting remain outside unattended runs. Ripeness/contradictions become
-   `notable:` observations for intersect, not proposals or a review queue.
-6. Write the result at the registry's filename as raw YAML, never Markdown
-   fences; parse and read it back. `committed[].target` is the edited page and
-   `evidence` is captured after all edits to it. In retro extraction records,
-   `page` is the edited page and `target` is the link destination; map the
-   former into the result target. Numeric changes retain the contract's
-   computed-signal-basis evidence. Account for held, skipped and partial work.
-7. Validate the owned pages, inbox changes and result; close that coherent
-   unit through `git-ops`. The phase primary owns Git; children do not stage,
-   commit or push. A publication failure leaves a local commit, not a reason
-   to repeat page edits or retain the phase lock indefinitely. Report it under
-   the existing delivery policy; ordinary phase jobs deliver local-only.
+## Scheduled consolidation flow
 
-If a phase stops after edits but before result emission, inspect the exact diff,
-source evidence and lint output. Retain valid landed edits; reconstruct only
-what can be verified and resume result writing rather than repeating mutations.
-The aggregator records an absent result as `missing`; it does not perform that
-recovery itself or claim a failed writer saved a file.
+A scheduled run receives the stdout of `skills/rem-cycle/scripts/preflight.py`
+injected directly at the top of the prompt (showing `mode: daily` or
+`mode: deep`, `head_commit`, `quiet_day`, `active_non_papers`,
+`explicit_papers`, `overflow_to_defer`, `background_papers`, durable context
+snapshot, and current `pulse.yaml`). If run on demand without pre-flight
+injection, invoke `skills/rem-cycle/scripts/preflight.py --vault <vault>` first
+(passing `--paper-queue-db` when configured).
 
-## Aggregate reports
+### 1. Quiet-day short-circuit
 
-1. Read the complete expected result files for the tier from the registry and
-   deployment prompt. Distinguish `missing`, `skipped` and `partial`; record
-   each gap. A child's summary or historical report is not a phase result.
-2. Reassert the shared contract's checkable invariants: protected scope,
-   ledger discipline, merge verification, budgets and evidence. Check each
-   verbatim span against its declared edited page; verify numeric signal-basis
-   evidence by its declared rule. Forward-only remains phase-attested with a
-   diff spot-check. Reject and name failing results; do not silently substitute
-   a destination page, historical source, or confidence claim for evidence.
-3. Deduplicate cross-phase reporting on `(target, category)` per the contract;
-   retain full entries and verification counts in the verbose audit. Lift
-   intersect's actual `surfacing` into One thing, labeled opinion. If it is
-   absent, report that absence, not a fabricated candidate.
-4. Update only the aggregator-owned `_state.yaml` fields from verified results:
-   accepted cursors, `last_run`, canonical/by-phase metrics, and connectivity
-   history. Preserve budgets, existing fields and configured quality targets.
-   The contract owns the rolling-history window and connectivity definitions;
-   rotation uses the seven-night mean of retro reads, not tonight's slice.
-5. Write concise and verbose reports under `docs/rem-cycle/history/` using
-   the shared report contract. Concise: One thing, Done, and Machinery only
-   for a gap/failure; weekly adds its per-phase roll-up. Monthly includes its
-   targets-versus-actuals comparison and the full-sweep ratchet recommendations
-   for the human's decision. No queue Flags section or separate Targets table.
-   The verbose report retains every committed entry, verified N/M, notables,
-   drop counts, budget actuals and connectivity. Deliver only the concise
-   report to the configured destinations.
-6. Read back both reports and state, then close only those owned paths through
-   `git-ops`. Never collect unfinished phase edits or write a phase's result.
+If `quiet_day: true` in the pre-flight header (`mode: daily`, zero explicit or
+deferred papers, zero active non-paper changes, fewer than 3 background papers):
 
-`docs/rem-cycle/QUEUE.md` remains frozen; the historical decision ledger has no
-new writers. State-shape changes in this documentation do not authorize a
-migration of production `_state.yaml`.
+- If `head_matches_cursor: true`, make **zero file writes and zero git
+  commits** and exit cleanly.
+- If `head_matches_cursor: false`, make zero graph edits; either advance
+  `_state.yaml` cursor (`last_commit` = `head_commit`, `last_run_at`,
+  `last_run_mode: daily`, append quiet entry to `recent_runs`) or exit cleanly
+  if no state update is warranted.
 
-## Standalone and validation boundaries
+### 2. Read newly arrived active signals
 
-A human may invoke an individual phase conversationally; its skill owns that
-path and immediate report, without writing scheduled `runs/` artifacts. No
-phase performs external research retrieval. Paper fills and source lookups are
-waking work; authorized Git fetch/push is a separate closeout capability.
+- Read every listed file in `active_non_papers` (`interactions/`, `notes/`,
+  `grants/`, `projects/`, `hypotheses/`, `conversations/`, `methods/`) in full.
+- Read every listed file in `explicit_papers`: read frontmatter + `## Summary`
+  (`Context`, `Approach`, `Findings`, `Limitations`, `Analysis`). Do **not**
+  read the multi-page `## Full manuscript text` unless verifying a specific
+  quoted number or claim (`quality.md`).
+- **Weight active attention accurately:** `explicit_papers` (requested/dropped
+  by your human or active skills) plus `active_non_papers` drive
+  `active_attention` and emerging trends. Scan `background_papers` titles only
+  as low-weight context — engage a background paper only if ≥3 background
+  papers cluster around an active thread or a title directly bears on an active
+  concept, project, grant, or open hypothesis.
 
-Procedure edits follow change-scoped verification in
-`skills/conventions/skill-hygiene.md`. When phase/report behavior needs an
-execution check, inspect affected job prompts/logs and replay a bounded
-real-source phase plus report path in scratch. Read the produced artifacts
-against this contract; do not fire a production job or deliver a test report.
+### 3. Explore cross-vault connections
+
+Use `brain-search` and `brain-read` to follow real intellectual threads across
+the vault: check how new findings bear on active `projects/`, `grants/`,
+existing `concepts/`, open `hypotheses/`, open concept stubs in `notes/`, and
+prior `interactions/` or `papers/`. Look specifically for:
+
+- **Tensions / collisions** (new evidence challenging a grant aim, project
+  assumption, or concept thesis)
+- **Bridges / convergences** (two separate threads, meetings, or methods
+  silently informing each other)
+- **Opportunities / candidate hypotheses** (falsifiable bets ripe for waking
+  discussion — surface in `pulse.yaml`, never auto-mint into `hypotheses/`)
+
+### 4. Evolve `concepts/` and `concepts/README.md`
+
+- **Update existing concepts genuinely moved by new evidence:**
+  - Append concise, dated, cited entries to `## Shifts` (deduped on
+    `(concept, source)`) and add outward `links:` to the grounding
+    `papers/<slug>` / `interactions/<slug>` and sibling `related_concepts:`.
+  - Refresh `## Thesis`, `## Frontier`, and `## Open questions` whenever new
+    evidence substantively moves the picture, updating `thesis_updated: YYYY-MM-DD`.
+  - **Compact `## Shifts` after integration:** once older shifts are folded
+    into `## Thesis` / `## Frontier` (with citations preserved in prose and
+    paper slugs preserved in `links:`), trim integrated entries so `## Shifts`
+    retains unintegrated entries plus at most the ~5–8 most recent integrated
+    entries.
+  - Preserve every verbatim human quote (`>` blocks and `[Source: your-human, ...]`)
+    untouched. Never write retired legacy frontmatter (`tier`, `tier_label`,
+    `tier_basis`, `tier_updated`, `mention_count`, `first_mention`,
+    `last_mention`, `last_swept`).
+- **Organically create a new `concepts/<slug>.md`:**
+  - Only when a cross-cutting theme clears the creation bar: grounded in **≥2–3
+    independent active sources** (e.g., multiple explicit papers, meeting +
+    papers, or active project/grant + papers) and genuinely reusable across
+    threads — never for a one-off paper or narrow single-target dump.
+  - Author the clean canonical 4-section body (`Thesis`, `Frontier`,
+    `Open questions`, `Shifts`), target **~60–150 lines**, clean frontmatter
+    (`kind: concept`, `slug`, `title`, `importance`, `status: active`,
+    `thesis_updated`, `related_concepts`, `links`, `tags`), linking forward to
+    contributing `papers/`, `interactions/`, and `notes/` (without mutating
+    `notes/`).
+- **Weekly deep beat (`mode: deep` — Sundays or ≥7d since `last_deep_run`):**
+  - Run all daily steps above, **plus** zoom out over the past 7–14 days of
+    `active_attention`, active `projects/` and `grants/`, open concept stubs in
+    `notes/`, and existing `concepts/`:
+    1. Crystallize multi-day emerging themes into new `concepts/` pages (and
+       merge any duplicate concepts cleanly, preserving aliases and links).
+    2. Refresh any concept whose accumulated `## Shifts` have outrun its
+       `## Thesis` / `## Frontier`, compacting integrated shifts.
+    3. Hunt higher-order cross-vault connections/tensions across projects,
+       grants, concepts, and hypotheses.
+    4. Curate and prune `pulse.yaml` for the week ahead (cool/prune stale
+       attention >45d inactive unless anchored to an active grant/project; mark
+       superseded/resolved connections; refresh `deep_dive_candidates`).
+- **Update `concepts/README.md`** whenever concepts are created, merged, or
+  reorganized — a clean topical index + brief `## Genealogies` list (no tier
+  math or inbound paper counts).
+
+### 5. Append verified evidence to open `hypotheses/` (when applicable)
+
+If a newly read paper or meeting directly supports or refutes an existing
+`status: open` page in `hypotheses/*.md`:
+
+- Add the source slug (`papers/<slug>` or `concepts/<slug>`) to its
+  frontmatter `supports:` or `refutes:` list (deduped).
+- Append one dated, cited line under `## Evidence` or `## Log`.
+- Never auto-create, promote, or kill a hypothesis page.
+
+### 6. Update `docs/rem-cycle/pulse.yaml`
+
+Read existing `docs/rem-cycle/pulse.yaml` and update it in place while strictly
+preserving every existing consumer tracking tag (`surfaced_in` and `used_in`):
+
+- **`active_attention`** (max 15): update themes, `velocity` (`rising` |
+  `steady` | `cooling`), `last_active`, `explicit_signals_30d`, `summary`, and
+  `anchors` weighted toward explicit activity.
+- **`connections_and_tensions`** (max 25 `status: active`): add only genuinely
+  high-signal, non-duplicate insights (`tension` | `bridge` | `convergence` |
+  `opportunity` | `candidate_hypothesis`), grounded with concrete vault
+  `sources`, `salience` (`high` | `medium`), and `surfaced_in: []` on new
+  entries.
+- **`deep_dive_candidates`** (max 10 unused): maintain ready fuel (`single_paper`
+  or `trending_cluster`) for weekly/biweekly podcasts or briefings, with
+  `used_in: []` on new entries.
+- **`recent_graph_moves`** (max 50, rolling ~14d): record each concept creation,
+  thesis refresh, shift log, concept merge, or hypothesis evidence append.
+
+### 7. Deterministic validation & scoped closeout
+
+Run every check before committing — never skip a gate:
+
+1. **Validate & render pulse:**
+   ```bash
+   python3 <scuderia>/profiles/mnemo/skills/rem-cycle/scripts/render_pulse.py --vault <vault>
+   ```
+   Fix any validation error until exit code is `0` and `docs/rem-cycle/PULSE.md`
+   is atomically refreshed.
+2. **Scoped frontmatter lint:**
+   ```bash
+   python3 <scuderia>/core/tools/lint-frontmatter.py --instance <vault> --paths <every_touched_concept_or_hypothesis_md>
+   ```
+   Must return `0 error(s)`.
+3. **Update `docs/rem-cycle/_state.yaml`:**
+   - `schema_version: 1`
+   - `last_run_at`: current ISO-8601 timestamp
+   - `last_run_mode`: `daily` or `deep`
+   - `last_commit`: the `head_commit` SHA from the pre-flight header (remember:
+     `preflight.py` excludes `rem-cycle(` commits so this run's closeout commit
+     will not re-trigger the next run)
+   - `last_deep_run`: today's `YYYY-MM-DD` if `mode == deep`, otherwise preserve
+     prior value
+   - `deferred_papers`: exact `overflow_to_defer` list from pre-flight (or `[]`)
+   - `recent_runs`: append compact run summary (`date`, `mode`, `quiet`,
+     `explicit_papers`, `active_non_papers`, `concepts_touched`,
+     `connections_added`), keeping the rolling last 14 entries.
+4. **Scoped commit & push via `git-ops`:**
+   - Stage **only** the exact files modified or created by this run (never
+     `git add -A`; preserve unrelated human edits in the working tree).
+   - Commit subject MUST start with `rem-cycle(daily):` or `rem-cycle(deep):`
+     followed by a concise summary of actual moves.
+   - Push to remote via `git-ops`. If push fails, keep the valid local commit
+     intact and report the publication block clearly.
+
+## Waking / standalone usage
+
+- **"Show the pulse" / "what's the one thing I should look at" / "what connections did rem-cycle find":**
+  Read `docs/rem-cycle/PULSE.md` (and `pulse.yaml` if filtering unsurfaced
+  `high`-salience connections). Present the highest-leverage unsurfaced
+  connection or rising attention theme directly in conversation — concise,
+  grounded in vault links, no padding.
+- **"Run a rem cycle" / "consolidate the brain" / "refresh concepts":**
+  Run `skills/rem-cycle/scripts/preflight.py --vault <vault>` (passing
+  `--mode deep` if your human asked for a deep pass), execute steps 2–7 above,
+  and summarize concisely what moved.
+
+## Anti-patterns
+
+- Mutating `papers/`, `grants/`, `projects/`, `notes/`, `RESEARCH.md`, or
+  `USER/` during `rem-cycle`.
+- Treating bulk reference-chain `background_papers` as active research-interest
+  signals without clear clustering or active-thread relevance.
+- Leaving `## Shifts` uncompacted after refreshing `## Thesis` / `## Frontier`,
+  or writing retired `tier`/`mention_count`/`last_swept` frontmatter fields.
+- Dropping existing `surfaced_in` or `used_in` consumer tags in `pulse.yaml`.
+- Performing external web/API fetches during offline consolidation.
+- Running `git add -A` or sweeping unrelated working-tree edits into a
+  `rem-cycle` commit.

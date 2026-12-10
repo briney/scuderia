@@ -201,12 +201,11 @@ without conflict.
   frontmatter enum; the linter rejects it) plus `superseded_by:
   concepts/<new-slug>` and a one-line redirect body; (3) do NOT
   bulk-update inbound links inline — the redirect stub keeps them
-  resolving; a future `retroactive-linking` or `maintain` pass can
-  migrate them; (4) copy the old page's `links:` and
-  `related_concepts:` lists into the new page and append new entries;
-  (5) preserve the old page's Shifts log entries with their original
-  dates and add a new shift entry documenting the supersession. Gate
-  this on your human like the split.
+  resolving; a future `maintain` pass can migrate them); (4) copy the old
+  page's `links:` and `related_concepts:` lists into the new page and append
+  new entries; (5) preserve recent `## Shifts` entries with their original
+  dates and fold older context into `## Thesis`. Gate this on your human like
+  the split.
 
 - **Verify links against the filesystem, not one path form.** After
   writing or enriching the page, verify every frontmatter `links:` entry
@@ -218,32 +217,6 @@ without conflict.
   path convention before touching the artifact (the same
   suspicion-the-verifier-first rule as the ledger's bare-slug
   wiring-table bug).
-
-## As a rem-cycle phase
-
-Runs as its own cron job as part of **phase 5 (consolidation)**, under
-`skills/conventions/rem-cycle-contract.md` (binary gate, 2026-08-15). This
-skill does **not author** in an unattended run — authoring a durable page is
-generative (opinion), and opinion is never written by the dream. It **detects
-and signals** instead:
-
-- **Detect ripe topics.** Cluster `paper` pages by the ripe signals —
-  **`project` membership** and **shared-tag co-occurrence** are first-class
-  (papers link the project/tag layer far more than the concept layer), alongside
-  a dead `concepts/<slug>` linked by **≥3** papers (`maintain`'s
-  under-population signal) and co-citation. A ripe topic clears **≥3 papers** and
-  has **no** existing `concept`/`hypothesis` page.
-- **Signal, never write.** For each ripe topic emit a `notable:` entry —
-  `what`: the cluster and a recommended `kind` (`concept` vs `hypothesis`;
-  say "kind ambiguous" when the pro/con test can't settle it — uniform support
-  with an unresolved-*future* "con" is not literature disagreement), `why`: the
-  ripeness signals, `sources`: the paper slugs. Name related clusters sharing
-  sources in the entry so two half-overlapping pages aren't both authored
-  later. The authoring happens in conversation (a waking `topic-synthesis`
-  run), never in the dream.
-- **Output.** The raw-YAML phase result — an empty `committed[]` (this
-  delegate writes nothing unattended), `notable[]` ripe-topic signals,
-  `metrics` (`topics_ripe`, `papers_scanned`). No chaining.
 
 ## Output
 

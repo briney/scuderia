@@ -137,8 +137,8 @@ and one more thing pinging your human.
    touched file, only the ones that clear the bar.
 
 The review queue is retired and `QUEUE.md` is frozen. Do not include a queue
-section or approval/rejection prompts. The rem-cycle dream report has its
-own attention surface and delivery.
+section or approval/rejection prompts. `rem-cycle` runs silently and maintains
+`docs/rem-cycle/PULSE.md` / `pulse.yaml` for downstream consumers.
 
 8. **Today's focus.** Two or three bullets — no more — naming the highest-stakes
    things your human should be thinking about or working on today. This is a
@@ -176,11 +176,10 @@ from the knowledge graph. Composing the brief is otherwise **read-only** — it
 never creates or edits brain pages unless your human explicitly asks. Writing
 `BRIEFING.md` is the one exception, and it is a delivery artifact, not knowledge.
 
-When a weekly **synthesis briefing** newer than the last daily brief exists
-(`docs/rem-cycle/briefings/<date>.md`, written by `synthesis-briefing`), surface a
-one-line pointer to it. That weekly digest — precipitated hypotheses and concept
-movements — is a distinct *intellectual* surface from this daily *attention* brief:
-point to it, do not inline it.
+If `docs/rem-cycle/PULSE.md` carries a newly discovered `high`-salience
+connection or tension directly bearing on today's deadlines or meetings, you
+may surface a concise one-line pointer to it (do not inline the whole pulse or
+mutate `pulse.yaml` from the daily attention brief).
 
 ```
 DAILY BRIEF — {date}
