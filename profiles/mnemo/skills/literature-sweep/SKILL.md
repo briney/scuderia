@@ -1,76 +1,162 @@
 ---
 name: literature-sweep
-description: Scan new publications and rotate through concept coverage gaps, submitting relevant papers to the external ingestion queue.
+description: Quiet, selective standing scan for fresh publications matching RESEARCH.md (durable lab domains) and docs/rem-cycle/PULSE.md (current tactical focus), submitting top novel hits to paper-ingest enqueue --background. Weekday scheduled run plus on demand.
 triggers:
   - "literature sweep"
   - "publication sweep"
   - "anything new in my fields"
-  - "brain coverage gaps"
   - a scheduled literature sweep
 eval_contract:
-  goal: Discover source-grounded on-topic papers and queue them without doing their manuscript work inside the sweep.
+  goal: Discover recent, source-grounded, high-relevance publications and queue at most 8 novel papers via paper-ingest enqueue --background without pulling historical back-catalog papers, mutating concepts/, or flooding explicit attention.
   dimensions:
-    - "RELEVANCE — queries and selections derive from the research program"
-    - "IDENTITY — each source record retains its own title and identifiers"
-    - "PROVENANCE — the report records query, origin and scientific relevance"
-    - "COVERAGE — new publications, concept rotation and lenient inclusion remain intact"
+    - "RELEVANCE — queries derive from both RESEARCH.md and docs/rem-cycle/PULSE.md with a selective relevance bar (<=8 queued/run)"
+    - "IDENTITY — each source record keeps its own title, URL, publication date, and identifiers strictly paired"
+    - "SIGNAL_HYGIENE — enqueues via --background (requested=false) so rem-cycle keeps sweep discoveries separate from human-explicit drops"
+    - "BOUNDARIES — fresh publications only (<=14d old), temp JSONL cleaned outside the vault, commits only docs/literature-sweep-state.yaml"
   hard_fails:
-    - Inventing identifiers or pairing a title with another search result's DOI.
-    - Creating paper stubs or review gates instead of submitting queue requests.
-    - Running manuscript extraction or summary checking inside the sweep.
+    - Inventing identifiers or pairing a title with another search result's DOI or URL.
+    - Calling paper-ingest enqueue without --background during scheduled sweeps, or launching paper-ingest run inside the sweep.
+    - Creating paper stubs, mutating concepts/*.md, or queueing >8 papers / back-catalog papers >14 days old.
+    - Writing temporary reading-list files inside the vault or staging unrelated dirty/untracked files.
 ---
 
-# Standing literature scan
+# Standing fresh-publication sweep
 
-Read `RESEARCH.md` for active domains, threads and the publication pipeline.
-Use this program context to decide what is relevant; do not maintain another
-watchlist. Prefer including a potentially useful paper over excluding it with an
-arbitrary importance filter. All requests go through `paper-ingest enqueue` under
-`skills/paper-ingest/SKILL.md`; the existing drain processes them later.
+`literature-sweep` quietly keeps the vault abreast of **fresh publications**
+without turning into a firehose. It derives its query profile from two live
+files — never a separate static watchlist:
 
-## Mode 1: New publications
+- **`RESEARCH.md`** — durable core lab directions, active funding, and tracked
+  labs/collaborators.
+- **`docs/rem-cycle/PULSE.md`** — current weekly/monthly active attention
+  themes and live tensions.
 
-Search PubMed, arXiv and bioRxiv for papers published or indexed since the last
-sweep, ordinarily the last 1–2 days. Include relevant authors/labs from the research
-program. When Paperclip is available, use its semantic search as a complement with
-a broader publication-date window, since its indexing may lag; see
-`skills/paperclip-search/SKILL.md` for that interface and source matching.
+Scheduled sweeps cover **fresh publications only**. Historical foundational
+back-catalog papers enter organically via the paper runner's citation-threshold
+reference ledger as fresh papers cite them; intentional deep historical surveys
+belong to `skills/literature-dive/SKILL.md` on demand. Never mutate
+`concepts/*.md` or `papers/*.md` during a sweep.
 
-Keep each result's title, source URL and identifiers together. Check for an existing
-paper or queue entry using its identifier. Existing work is reused, not refreshed
-because it appears in a new search. Submit novel on-topic results as a JSONL reading
-list; a source URL, PMID or title can be a retrieval lead when no DOI is available.
-Record the query and scientific relevance in the sweep report. Do not make paper
-frontmatter stubs or derive cited-by edges from a search hit.
+## Standalone state & lookback cursor
 
-## Mode 2: Concept coverage gaps
+Own state lives exclusively in `docs/literature-sweep-state.yaml`:
 
-Select the three concepts with the oldest `last_swept` dates, never-swept first,
-skipping concepts swept within the last 14 days. Rotate across the concept corpus,
-including low-importance pages; do not repeatedly choose only the highest scores.
+```yaml
+schema_version: 1
+last_run_at: "YYYY-MM-DDTHH:MM:SS-08:00"
+last_successful_window_end: "YYYY-MM-DD"
+recent_seen_ids:
+  - id: "doi:10.xxxx/..."
+    seen: "YYYY-MM-DD"
+    action: "queued" # queued | skipped | held
+```
 
-Read each concept's thesis, tags, mechanisms and open questions. Search relevant
-keyword indexes and optional semantic sources without a recency restriction. Look
-for load-bearing studies, supplementary evidence and plausible missing approaches.
-Keep the concept anchor in queries so adjacent-but-unrelated topics do not dominate.
-When relevance is uncertain, favor inclusion when the paper could close a meaningful
-gap. Queue new candidates through the same reading-list interface.
+- **Lookback window:** compute `max(2 days, days since
+  last_successful_window_end + 1)`, clamped to at most **7 days** (so Monday
+  automatically covers Friday–Sunday cleanly, and an outage never triggers a
+  multi-month backfill). If `last_successful_window_end` is absent, default to
+  3 days.
+- **Publication age ceiling:** reject any search hit published more than **14
+  days** ago (including index-lag hits from semantic search or corrupt future
+  dates).
+- **Seen-ID cache pruning:** prune `recent_seen_ids` entries older than 30 days
+  and cap the list at the 500 most recent entries so overlapping windows do not
+  re-evaluate already-triaged identifiers.
 
-If an existing paper is clearly relevant but unlinked, add the forward link on the
-concept page. Do not invent a link to an unwritten paper; retain its identifier in
-the report until ingestion returns a path. Update only `last_swept` for the rotation
-cursor; do not change concept importance as part of a sweep. Report any concept
-whose findings suggest its importance deserves separate reconsideration.
+## Capabilities
 
-## Report and closeout
+- **Required:** `brain-read`, `brain-search` (vault deduplication), `fetch`
+  (PubMed E-utilities, bioRxiv/medRxiv API, arXiv API), `paper-ingestion`
+  (`paper-ingest enqueue --background`), `git-ops` (scoped commit & push of
+  `docs/literature-sweep-state.yaml` only).
+- **Optional:** `paperclip-search` (`skills/paperclip-search/SKILL.md`) when
+  the binary and API key are healthy; degrade silently to PubMed/bioRxiv/arXiv
+  on any outage or error without failing the run.
 
-Return the new-publication candidates, concept gaps found, queue IDs, already-held
-papers and links repaired, with source identifiers and brief reasons. Mark standout
-papers worth immediate attention. A run with no new papers reports that directly.
-Queue submission is not completed ingestion, and a discovery hit is not evidence
-for an unread manuscript's findings.
+## Phases
 
-Follow `skills/git-ops/SKILL.md` for owned concept/cursor/report changes, with the
-required frontmatter lint. There are no new paper files to commit from queueing.
-The scheduled job retains its configured delivery destination. Manuscript reading,
-R2 storage, page writing and source cleanup belong to the shared runner.
+1. **Load live interest profile and state.**
+   - Read `RESEARCH.md` (active domains, funding, publication pipeline),
+     `docs/rem-cycle/PULSE.md` (active attention and live tensions, if
+     present), and `docs/literature-sweep-state.yaml` (if absent, initialize
+     with a 3-day lookback and empty `recent_seen_ids`).
+   - Compute the clamped lookback window (`2..7` days) and today's date.
+
+2. **Search recent publications across open sources.**
+   - Build compact, targeted queries spanning the active `RESEARCH.md` domains
+     and the sharpest current `PULSE.md` attention themes (plus key tracked
+     collaborator/competitor groups).
+   - Query **PubMed**, **bioRxiv**, and **arXiv** bounded to the computed
+     lookback window.
+   - If `paperclip` and `PAPERCLIP_API_KEY` are available, optionally run a few
+     anchored semantic queries (`skills/paperclip-search/SKILL.md`), filtering
+     strictly to papers published within the last 14 days and discarding
+     corrupt future dates. On any Paperclip error/outage, log the degraded arm
+     and continue with PubMed/bioRxiv/arXiv.
+
+3. **Deduplicate and apply a selective relevance bar.**
+   - Keep each result's title, source URL, publication date, and identifiers
+     (`doi`, `pmid`, `arxiv`) strictly paired per record — never combine
+     identifiers across records.
+   - Drop any hit whose normalized identifier (`doi:...`, `pmid:...`,
+     `arxiv:...`) already appears in `recent_seen_ids` or already exists in
+     `papers/` (check full structural identifiers, never bare numeric suffixes).
+   - Drop hits published >14 days ago or with implausible future dates.
+   - **Be selective:** keep only papers with concrete scientific relevance to an
+     active `RESEARCH.md` domain or a current `PULSE.md` theme/tension. Drop
+     tangential keyword collisions, generic reviews, and low-signal incremental
+     hits.
+   - Rank survivors and keep **at most 8 papers** per run.
+
+4. **Enqueue via `paper-ingest enqueue --background`.**
+   - If ≥1 paper survives triage:
+     1. Write a temporary JSONL reading list **outside the vault** (e.g.,
+        `/tmp/lit-sweep-<YYYYMMDD-HHMMSS>.jsonl`), one JSON object per paper
+        with available `doi`, `pmid`, `arxiv`, `source_url`, and `title`.
+     2. Run `paper-ingest enqueue --background <tmp.jsonl>` in the foreground
+        and capture the returned queue IDs. (`--background` queues each paper
+        with `status: queued` and `requested: false` so the scheduled drain
+        processes it automatically while `rem-cycle` keeps automated sweep
+        discoveries separate from human-explicit drops.)
+     3. Delete the temporary JSONL file immediately after enqueue returns.
+   - Do **not** launch `paper-ingest run` inside the sweep — the scheduled queue
+     drain processes queued papers separately. Do **not** create paper stubs or
+     write under `papers/` or `concepts/`.
+
+5. **Update state and close out via `git-ops`.**
+   - Update `docs/literature-sweep-state.yaml`:
+     - `last_run_at`: current ISO-8601 timestamp
+     - `last_successful_window_end`: today's `YYYY-MM-DD` (advance only when at
+       least the core open-API sources succeeded; preserve on total source
+       failure so the next run retries the window)
+     - `recent_seen_ids`: append newly evaluated identifiers (`queued`,
+       `skipped`, `held`), deduplicated by `id`, pruned to last 30 days / max
+       500 entries.
+   - Close out via `skills/git-ops/SKILL.md`, staging **ONLY**
+     `docs/literature-sweep-state.yaml` (never `git add -A`, never stage
+     unrelated working-tree edits or untracked drafts).
+
+6. **Report.**
+   - Produce a concise structured summary: lookback window, source status (note
+     any degraded optional arm), queued papers (title, identifier, matched
+     domain/pulse theme, queue ID), and counts of already-held / skipped
+     candidates. Note that queue submission is not completed ingestion and a
+     search hit is not verified manuscript evidence.
+   - On scheduled runs, delivery stays `local` (logged silently to cron output;
+     failures alert the configured failure target). On waking on-demand
+     requests ("literature sweep", "anything new in my fields"), return the
+     ranked summary directly in conversation.
+
+## Anti-patterns
+
+- **Turning the sweep into a firehose.** Enqueueing >8 papers/run or lowering
+  the bar for tangential keyword matches clogs the daily drain.
+- **Pulling historical back-catalog papers (>14 days old).** Foundational
+  legacy papers belong to the citation-threshold reference ledger or an
+  explicit `literature-dive`.
+- **Calling `paper-ingest enqueue` without `--background`** on scheduled runs
+  (impersonates human-explicit requests in `rem-cycle`).
+- **Running `paper-ingest run`**, writing paper stubs, or editing
+  `concepts/*.md` during a sweep.
+- **Leaving temporary JSONL files inside the vault** or staging unrelated
+  working-tree edits.

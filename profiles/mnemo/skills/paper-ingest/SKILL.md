@@ -89,6 +89,13 @@ replacement profile.
   `enqueue && run` in one background command — a benign nonzero exit from an
   already-active runner looks like a failed enqueue. Never run `paper-ingest run`
   in a short foreground shell that will kill in-flight workers on timeout.
+- **Background feeder submissions (`--background`):** automated discovery jobs
+  (such as `literature-sweep`) submit reading lists with
+  `paper-ingest enqueue --background <input.jsonl>` (mutually exclusive with
+  `--next`). Rows enter `status: queued` for the scheduled drain while keeping
+  `progress.requested: false` so `rem-cycle` distinguishes automated sweep
+  discoveries from explicit human drops (re-enqueueing an already-explicit row
+  with `--background` never downgrades `requested: true`).
 - **Duplicate-aware IDs and full-ID pre-checks:** `enqueue` returns an existing
   ID when the identifier was already submitted; run `status <id>` and report the
   existing page rather than resubmitting. When checking the vault first ("ingest

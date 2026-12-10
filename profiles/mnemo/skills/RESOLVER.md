@@ -80,7 +80,7 @@ silence what does not, escalate with stakes.
 | Trigger | Skill |
 |---|---|
 | Daily briefing, "what's happening today", deadline status | `skills/briefing/SKILL.md` |
-| Standing publication sweep — recent papers across the research program's interests | `skills/literature-sweep/SKILL.md` |
+| Standing publication sweep — quiet weekday scan for fresh papers matching `RESEARCH.md` + `PULSE.md` | `skills/literature-sweep/SKILL.md` |
 | Standing change-detection watch — "monitor / watch for / notify me when X happens"; maintains `MONITORS.md` and sweeps structured open-API sources daily for a significant new hit | `skills/monitor-the-situation/SKILL.md` |
 | Morning prep, meeting context, planning the day | `skills/daily-task-prep/SKILL.md` |
 | Task add / complete / defer / review | `skills/daily-task-manager/SKILL.md` |
@@ -225,9 +225,10 @@ When multiple skills could match:
 4. Chaining is explicit in each skill's phases (e.g. an ingest skill chains into
    `enrich` for each entity it surfaces).
 5. `literature-research` answers a *named* topic ("what's new about X");
-   `literature-sweep` runs the standing, untargeted scan over the whole research
-   program and is what `briefing` invokes. Topic given → `literature-research`;
-   no topic, daily scan → `literature-sweep`. `literature-dive` is a deeper
+   `literature-sweep` runs the standing, selective scan for fresh publications
+   across `RESEARCH.md` and `docs/rem-cycle/PULSE.md` (and is what `briefing`
+   invokes). Topic given → `literature-research`; no topic, standing fresh scan
+   → `literature-sweep`. `literature-dive` is a deeper
    campaign than either — it starts from a review, ingests foundational primary
    literature in tiers, searches for what the review missed, and synthesizes
    a concept page. "What's new" → `literature-research`; "comprehensive deep
