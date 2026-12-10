@@ -144,7 +144,9 @@ def _collect_git_delta(
     warnings: list[str],
 ) -> tuple[list[str], list[str], str, int, bool]:
     """Return (new_paper_relpaths, active_non_paper_relpaths, cursor_basis, non_rem_commits, cursor_valid)."""
-    git_args = ["log", "--reverse", "--root", "--name-status", "--format=COMMIT\x1f%H\x1f%s"]
+    # Default git log order (newest commit first) ensures recent drops and meetings
+    # surface ahead of older backlog commits when capping bursts.
+    git_args = ["log", "--root", "--name-status", "--format=COMMIT\x1f%H\x1f%s"]
     cursor_basis = f"since:{lookback_since}"
     cursor_valid = False
 
@@ -419,6 +421,7 @@ def build_briefing(
     paper_queue_db: pathlib.Path | None = None,
     mode: str = "auto",
     max_explicit_papers: int = 15,
+    max_defer: int = 45,
     max_background_papers: int = 20,
     max_other_pages: int = 20,
     initial_lookback_days: int = 14,
@@ -495,7 +498,13 @@ def build_briefing(
             combined_explicit.append(rel)
 
     selected_explicit_paths = combined_explicit[:max_explicit_papers]
-    overflow_to_defer = combined_explicit[max_explicit_papers:]
+    raw_overflow = combined_explicit[max_explicit_papers:]
+    overflow_to_defer = raw_overflow[:max_defer]
+    overflow_dropped_count = max(0, len(raw_overflow) - max_defer)
+    if overflow_dropped_count > 0:
+        warnings.append(
+            f"{overflow_dropped_count} older explicit papers exceeded max_defer ({max_defer}) and were skipped"
+        )
 
     explicit_papers = [
         _summarize_paper(vault, rel, include_excerpt=True)
@@ -545,6 +554,7 @@ def build_briefing(
         "warnings": warnings,
         "explicit_papers": explicit_papers,
         "overflow_to_defer": overflow_to_defer,
+        "overflow_dropped_count": overflow_dropped_count,
         "background_papers": {
             "total_count": len(background_new),
             "items": background_items,
@@ -571,6 +581,7 @@ def format_briefing(packet: dict[str, Any]) -> str:
         "counts": {
             "explicit_papers": len(packet["explicit_papers"]),
             "overflow_to_defer": len(packet["overflow_to_defer"]),
+            "overflow_dropped": packet["overflow_dropped_count"],
             "background_papers": packet["background_papers"]["total_count"],
             "active_non_papers": len(packet["active_non_papers"]),
             "other_pages_overflow": packet["other_pages_overflow"],
@@ -711,6 +722,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Run mode override (default: auto)",
     )
     parser.add_argument("--max-explicit-papers", type=int, default=15)
+    parser.add_argument("--max-defer", type=int, default=45)
     parser.add_argument("--max-background-papers", type=int, default=20)
     parser.add_argument("--max-other-pages", type=int, default=20)
     parser.add_argument("--initial-lookback-days", type=int, default=14)
@@ -731,6 +743,7 @@ def main(argv: list[str] | None = None) -> int:
         paper_queue_db=db_path,
         mode=args.mode,
         max_explicit_papers=args.max_explicit_papers,
+        max_defer=args.max_defer,
         max_background_papers=args.max_background_papers,
         max_other_pages=args.max_other_pages,
         initial_lookback_days=args.initial_lookback_days,

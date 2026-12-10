@@ -339,6 +339,34 @@ class TestPreflight(unittest.TestCase):
             self.assertEqual([x["slug"] for x in p2["explicit_papers"]], ["burst-3", "burst-4"])
             self.assertEqual(p2["overflow_to_defer"], ["papers/burst-5.md"])
 
+            # Verify max_defer bounds bulk-commit overflow so stdout never explodes
+            p_capped = preflight.build_briefing(
+                vault, max_explicit_papers=2, max_defer=1, today=datetime.date(2026, 12, 10)
+            )
+            self.assertEqual(len(p_capped["overflow_to_defer"]), 1)
+            self.assertEqual(p_capped["overflow_dropped_count"], 0)
+
+            # With 5 new papers, max_explicit=1, max_defer=2 -> 1 selected, 2 deferred, 2 dropped
+            (vault / "docs/rem-cycle/_state.yaml").write_text(
+                yaml.safe_dump(
+                    {
+                        "schema_version": 1,
+                        "last_commit": base_sha,
+                        "last_deep_run": "2026-12-06",
+                        "deferred_papers": [],
+                        "recent_runs": [],
+                    },
+                    sort_keys=False,
+                ),
+                encoding="utf-8",
+            )
+            p_bulk = preflight.build_briefing(
+                vault, max_explicit_papers=1, max_defer=2, today=datetime.date(2026, 12, 10)
+            )
+            self.assertEqual(len(p_bulk["explicit_papers"]), 1)
+            self.assertEqual(len(p_bulk["overflow_to_defer"]), 2)
+            self.assertEqual(p_bulk["overflow_dropped_count"], 2)
+
     def test_preflight_ignores_rem_cycle_self_commits(self) -> None:
         import preflight
 
