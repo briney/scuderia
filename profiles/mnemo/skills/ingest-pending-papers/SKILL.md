@@ -27,11 +27,12 @@ background. An existing runner keeps ownership; monitor it instead of dispatchin
 another set of workers. Adjust concurrency to measured endpoint capacity, with
 no separate wave scheduler or paper-specific timeout budget.
 
-Report completed page paths, pending originals, failed uploads and actionable
-errors from status. Failed operations can be resumed with `retry` when their cause
-is resolved; do not automatically regenerate pages to repair archive or Git errors.
+Report completed page paths, unavailable manuscripts, failed operations, and actionable
+errors from status. Failed or unavailable operations can be resumed with `retry` when their cause
+is resolved (or `retry --missing-only` on a completed page when explicitly fetching a missing PDF or
+supplement); do not automatically regenerate pages to repair archive or Git errors.
 New foundational references remain in the ledger until the configured number of
-distinct ingested papers cite them (default three). They do not hold up the citing
+distinct ingested papers cite them (default seven). They do not hold up the citing
 paper. Explicit requests and selected reading lists enter the queue immediately.
 Do not scan page frontmatter to recreate a second queue.
 

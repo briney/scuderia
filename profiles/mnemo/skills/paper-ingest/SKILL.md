@@ -41,14 +41,17 @@ execution, extraction, scientific writing, foundational references, R2 and clean
    Interactive requests take the next free slot ahead of background rebuild work;
    they start/join work now rather than waiting for the daily cron.
 3. Read `paper-ingest status <id> ...` for this request. Report the resulting page
-   paths and specific missing files or failed operations in the originating
-   conversation. A useful page may exist while an original download remains
-   pending. Keep status checks responsive; do not use multi-minute foreground
+   paths and any `unavailable` or `failed` operations (plus missing originals recorded
+   in `progress.source.missing` when relevant) in the originating conversation. A
+   full-text page completes as `complete` even if an optional PDF or supplement download
+   was blocked. Keep status checks responsive; do not use multi-minute foreground
    sleeps that delay noticing a finished page. Do not wait for the whole
    background queue or a citation tree.
-4. Use `paper-ingest retry <identifier-or-id>` for unfinished work after its cause
-   is resolved. Use `paper-ingest refresh <identifier-or-id>` only for a requested
-   fresh summary from archived sources, then start/join the runner again.
+4. Use `paper-ingest retry <identifier-or-id>` for `unavailable` or `failed` work after
+   its cause is resolved, or `paper-ingest retry --missing-only <identifier-or-id>` when
+   explicitly rescuing a missing PDF/supplement for an already-completed paper. Use
+   `paper-ingest refresh <identifier-or-id>` only for a requested fresh summary from
+   archived sources, then start/join the runner again.
 
 A literature dive can submit several rows and follow their returned IDs through
 this same interface. Search/discovery and later synthesis belong to the caller.
@@ -66,8 +69,9 @@ Paper pages are replaceable machine outputs. No manual-edit reconciliation,
 independent fact checker, summary evaluation or author/concept propagation is part
 of ingestion. Foundational references enter the ledger; the runner queues them
 only after its configured number of distinct ingested papers cite them (default
-three). Explicit requests and selected reading lists bypass this threshold.
-A missing full manuscript stays pending, and does not become an abstract summary.
+seven). Explicit requests and selected reading lists bypass this threshold.
+A missing full manuscript settles as `unavailable` (with its temporary workspace
+pruned) and never becomes an abstract summary.
 
 The supervising agent owns Git closeout under `skills/git-ops/SKILL.md` and the
 instance's authorization. Close completed owned paths in coherent groups with the
@@ -92,14 +96,22 @@ replacement profile.
   dated bioRxiv path, or arXiv ID), never a bare numeric suffix. Rewrite GitHub
   `blob/...` PDF links to `raw/refs/heads/...` before enqueueing.
 - **Status vocabulary and non-gaps:**
-  - `pending` with `page:` set, an R2 `archive:` locator, `complete_text: true`,
-    and a missing-list containing only redundant same-version wrappers (HTML
-    landing page, `source.xml`, abstract tab, no-LaTeXML arXiv HTML) or an
-    not-yet-indexed preprint DOI means the page is DONE — commit normally and
-    report remaining wrapper/metadata non-gaps accurately.
+  - `complete` with `page:` set and an R2 `archive:` locator means the full-text
+    page is DONE and archived (its workspace is already removed). Any blocked
+    optional originals (publisher PDF, supplement, HTML/XML wrapper) remain
+    recorded in `progress.source.missing` without holding the row back — commit
+    normally and mention genuine PDF/supplement gaps if relevant. Use
+    `paper-ingest retry --missing-only <id>` only if your human asks to rescue
+    a missing original.
+  - `unavailable` means the worker ran cleanly (`exit 0`) without obtaining
+    complete manuscript text and pruned its workspace. Re-queue via
+    `paper-ingest retry <id>` after rescuing sources or resolving access.
+  - `failed` means an unexpected crash (after automatic bounded retries), R2
+    archive error, or external-browser-copy cleanup blocker; its workspace is
+    preserved for inspection/recovery.
   - `running` with no phase durations and an idle workspace across polls means a
     suspected orphan; verify `ps aux | grep -c '[i]ngest.py'` before relaunching
-    a single runner. Never glob all of `work/` (it holds thousands of workspaces).
+    a single runner. Never glob all of `work/`.
   - Avoid piping `status` into an interpreter (`status <id> | python3 -c`) in
     unattended calls; redirect to a scratch file and read it instead. Keep
     `paper-ingest retry <id>` as a standalone call.
