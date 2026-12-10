@@ -237,8 +237,8 @@ process may run it per cycle — otherwise the first run consumes the new hits i
 runs the sweep, updates `seen-ids` (in `seen-ids-file` when configured) / `last-swept`,
 and writes the shortlist to `last-surfaced`.
 
-**`briefing` reads, never re-runs.** Unlike `literature-sweep` (stateless, spawned
-by briefing), funding-sweep follows the `monitor-the-situation` pattern: `briefing`
+**`briefing` reads, never re-runs.** Like `literature-sweep` and
+`monitor-the-situation`, `funding-sweep` owns its own state: `briefing`
 reads `last-surfaced` from `FUNDING-PROFILE.md` and folds those items into the
 DEADLINES surface. It does **not** spawn the sweep. If `last-surfaced.date` is stale
 (older than ~2 days — the cron failed), briefing says so rather than presenting old

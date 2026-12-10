@@ -14,9 +14,9 @@ triggers:
 
 > **Git closeout:** Follow `skills/git-ops/SKILL.md`. The standalone sweep owns verified MONITORS.md and related persistent changes. Publish its coherent unit explicitly; never rely on a separate auto-push job.
 
-Where `literature-sweep` runs a *stateless* scan — it re-derives its interest
-profile from `RESEARCH.md` every run and re-filters against the brain — this
-skill is **stateful by design**. Its entire value is detecting *change*, which
+Where `literature-sweep` tracks fresh publications matching `RESEARCH.md` and
+`docs/rem-cycle/PULSE.md`, this skill is a **named change-detection watch**.
+Its entire value is detecting *change* on specific watched targets, which
 is impossible without remembering what it saw last time. The memory lives in
 `MONITORS.md`; the skill diffs current state against it, judges what changed, and
 notifies only when a change clears the item's own significance bar.

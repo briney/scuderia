@@ -200,10 +200,11 @@ other result.
    review's named open questions and thin-evidence areas (Phase 5), and
    the supplementary pass's gap queries + jargon-upgraded queries
    (Phase 6) — queries that are awkward as PubMed keyword strings.
-2. **literature-sweep (wired — the semantic arm).** Semantic queries
-   run alongside the keyword templates for watched topics
-   (`literature-sweep` Phase 1 calls `paperclip search` with
-   `--since 35d --sort date`, gated on binary/key presence).
+2. **literature-sweep (optional semantic arm).** Anchored semantic queries may
+   run alongside PubMed, bioRxiv, and arXiv in `literature-sweep` Phase 2 when
+   the binary and key are healthy, filtered client-side strictly to papers
+   published within the last 14 days (dropping older index-lag hits and corrupt
+   future dates). Degrade silently on outage without blocking the sweep.
 3. **Targeted recall.** Corpus-wide grep for named entities during
    brainstorming ("every paper mentioning <antibody>").
 4. **paper-ingest full-text fallback (proven, manually invoked).**
@@ -222,9 +223,10 @@ other result.
 - **`--since` appears to filter on index-recency, not strict pub
   date.** Observed 2026-08-06: `--since 35d` returned papers 4–6 months
   old — consistent with "added to the Paperclip index within the
-  window" (i.e., the last monthly update). That is the desired behavior
-  for the literature-sweep semantic arm (catches each monthly batch),
-  but the semantics are undocumented — verify if the behavior changes.
+  window" (i.e., the last monthly update). Because `literature-sweep`
+  is fresh-only (≤14 days old), always filter Paperclip hits client-side by
+  actual publication date and discard older index-lag items or corrupt future
+  dates.
 - **`created_at` in `paperclip sql` is a bulk-load artifact.** All
   records in a shard share the import timestamp (e.g., all 3M arXiv
   records show one date). Useless for detecting monthly deltas — use

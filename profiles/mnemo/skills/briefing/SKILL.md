@@ -1,6 +1,6 @@
 ---
 name: briefing
-description: Compose the daily brief — the attention contract in action. Reads the brain plus the live Calendar and Gmail capabilities, spawns `literature-sweep` for recent publications, writes the rolling `BRIEFING.md`, and Hermes delivers it. Surfaces calendar and meetings, deadlines, publications of interest, threads in flight, a short focus list, and what fell through the cracks.
+description: Compose the daily brief — the attention contract in action. Reads the brain plus the live Calendar and Gmail capabilities, reads recent `literature-sweep` and `funding-sweep` state without re-running stateful sweeps, writes the rolling `BRIEFING.md`, and Hermes delivers it. Surfaces calendar and meetings, deadlines, publications of interest, threads in flight, a short focus list, and what fell through the cracks.
 triggers:
   - "daily briefing"
   - "morning briefing"
@@ -102,11 +102,13 @@ and one more thing pinging your human.
    3 — proximity *and* stakes set how loud each one is. A T-90 grant is a
    whisper; a T-7 grant leads.
 
-5. **Recent publications.** Spawn `skills/literature-sweep/SKILL.md` as a
-   parallel sub-agent — it is heavy, keep it off the main pass. It returns a
-   ranked shortlist of very recent work matching the research program. Fold in
-   only the items that clear the relevance bar from phase 1; the rest belong in
-   the ignore-report, not the brief.
+5. **Recent publications.** Read `last_queued` and `last_run_at` from
+   `docs/literature-sweep-state.yaml` (never re-run the stateful
+   `literature-sweep` cron — `literature-sweep` is sole driver of its own
+   state). Fold in only the items that clear the relevance bar from phase 1;
+   the rest belong in the ignore-report, not the brief. If `last_run_at` is
+   stale (>3 weekdays old), note the stale sweep briefly instead of presenting
+   old hits as fresh.
 
 6. **Threads in flight.** Surface the open research threads with recent
    movement — projects with activity, hypotheses gathering evidence, a grant

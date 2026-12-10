@@ -45,11 +45,23 @@ Own state lives exclusively in `docs/literature-sweep-state.yaml`:
 schema_version: 1
 last_run_at: "YYYY-MM-DDTHH:MM:SS-08:00"
 last_successful_window_end: "YYYY-MM-DD"
+last_queued:
+  - title: "..."
+    id: "doi:10.xxxx/..."
+    domain: "..."
+    queue_id: 12345
 recent_seen_ids:
   - id: "doi:10.xxxx/..."
     seen: "YYYY-MM-DD"
     action: "queued" # queued | skipped | held
 ```
+
+**Single stateful driver:** the scheduled cron is the sole stateful driver of
+`docs/literature-sweep-state.yaml` (mirroring `funding-sweep`). `briefing`
+reads `last_queued` from `docs/literature-sweep-state.yaml` rather than
+re-running the sweep. If another skill ever invokes `literature-sweep` as a
+read-only child sub-agent, return ranked candidates to the parent without
+enqueueing, writing state, or touching git.
 
 - **Lookback window:** compute `max(2 days, days since
   last_successful_window_end + 1)`, clamped to at most **7 days** (so Monday
@@ -114,24 +126,36 @@ recent_seen_ids:
         `/tmp/lit-sweep-<YYYYMMDD-HHMMSS>.jsonl`), one JSON object per paper
         with available `doi`, `pmid`, `arxiv`, `source_url`, and `title`.
      2. Run `paper-ingest enqueue --background <tmp.jsonl>` in the foreground
-        and capture the returned queue IDs. (`--background` queues each paper
-        with `status: queued` and `requested: false` so the scheduled drain
+        and require exit code `0` plus a valid JSON list of returned queue IDs
+        matching the submitted rows. (`--background` queues each paper with
+        `status: queued` and `requested: false` so the scheduled drain
         processes it automatically while `rem-cycle` keeps automated sweep
         discoveries separate from human-explicit drops.)
-     3. Delete the temporary JSONL file immediately after enqueue returns.
+     3. Delete the temporary JSONL file cleanly after the command completes.
+        If `paper-ingest enqueue --background` fails (nonzero exit or invalid
+        IDs), do **not** mark those candidates as `queued` in
+        `recent_seen_ids` and do **not** advance `last_successful_window_end` —
+        fail visibly (`[CRON_FAILURE]` on scheduled runs) so failure alerts
+        fire.
    - Do **not** launch `paper-ingest run` inside the sweep — the scheduled queue
      drain processes queued papers separately. Do **not** create paper stubs or
      write under `papers/` or `concepts/`.
 
 5. **Update state and close out via `git-ops`.**
-   - Update `docs/literature-sweep-state.yaml`:
+   - **Total core-source failure guard:** if all core open-API sources
+     (PubMed, bioRxiv, and arXiv) failed, make **zero** writes to
+     `docs/literature-sweep-state.yaml`, make **zero** git commits (no
+     `last_run_at`-only churn), and fail visibly (`[CRON_FAILURE]` on scheduled
+     runs) so failure alerts fire.
+   - Otherwise, update `docs/literature-sweep-state.yaml`:
      - `last_run_at`: current ISO-8601 timestamp
-     - `last_successful_window_end`: today's `YYYY-MM-DD` (advance only when at
-       least the core open-API sources succeeded; preserve on total source
-       failure so the next run retries the window)
-     - `recent_seen_ids`: append newly evaluated identifiers (`queued`,
-       `skipped`, `held`), deduplicated by `id`, pruned to last 30 days / max
-       500 entries.
+     - `last_successful_window_end`: today's `YYYY-MM-DD`
+     - `last_queued`: the list of papers queued in this run (with `title`,
+       `id`, `domain`, `queue_id`; `[]` if zero survived triage) so `briefing`
+       can read recent sweep hits without re-running
+     - `recent_seen_ids`: append newly evaluated identifiers (`queued` only for
+       confirmed queue IDs, plus `skipped` / `held`), deduplicated by `id`,
+       pruned to last 30 days / max 500 entries.
    - Close out via `skills/git-ops/SKILL.md`, staging **ONLY**
      `docs/literature-sweep-state.yaml` (never `git add -A`, never stage
      unrelated working-tree edits or untracked drafts).

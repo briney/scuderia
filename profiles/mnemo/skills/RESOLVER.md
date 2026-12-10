@@ -225,10 +225,11 @@ When multiple skills could match:
 4. Chaining is explicit in each skill's phases (e.g. an ingest skill chains into
    `enrich` for each entity it surfaces).
 5. `literature-research` answers a *named* topic ("what's new about X");
-   `literature-sweep` runs the standing, selective scan for fresh publications
-   across `RESEARCH.md` and `docs/rem-cycle/PULSE.md` (and is what `briefing`
-   invokes). Topic given → `literature-research`; no topic, standing fresh scan
-   → `literature-sweep`. `literature-dive` is a deeper
+   `literature-sweep` runs the standing, selective weekday scan for fresh
+   publications across `RESEARCH.md` and `docs/rem-cycle/PULSE.md` (`briefing`
+   reads its `last_queued` output from `docs/literature-sweep-state.yaml`
+   without re-running it). Topic given → `literature-research`; no topic,
+   standing fresh scan → `literature-sweep`. `literature-dive` is a deeper
    campaign than either — it starts from a review, ingests foundational primary
    literature in tiers, searches for what the review missed, and synthesizes
    a concept page. "What's new" → `literature-research`; "comprehensive deep
