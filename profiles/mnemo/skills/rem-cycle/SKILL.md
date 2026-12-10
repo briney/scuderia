@@ -89,12 +89,11 @@ injection, invoke `skills/rem-cycle/scripts/preflight.py --vault <vault>` first
 If `quiet_day: true` in the pre-flight header (`mode: daily`, zero explicit or
 deferred papers, zero active non-paper changes, fewer than 3 background papers):
 
-- If `head_matches_cursor: true`, make **zero file writes and zero git
-  commits** and exit cleanly.
-- If `head_matches_cursor: false`, make zero graph edits; either advance
-  `_state.yaml` cursor (`last_commit` = `head_commit`, `last_run_at`,
-  `last_run_mode: daily`, append quiet entry to `recent_runs`) or exit cleanly
-  if no state update is warranted.
+- Make **zero file writes and zero git commits** and exit cleanly immediately.
+- Do **not** advance `_state.yaml → last_commit` on a quiet night — leaving the
+  cursor unchanged both prevents empty quiet-night commit loops and lets 1–2
+  background papers accumulate naturally across nights until a real active run
+  or Sunday `mode: deep` sweep processes them.
 
 ### 2. Read newly arrived active signals
 
@@ -157,8 +156,12 @@ prior `interactions/` or `papers/`. Look specifically for:
   - Run all daily steps above, **plus** zoom out over the past 7–14 days of
     `active_attention`, active `projects/` and `grants/`, open concept stubs in
     `notes/`, and existing `concepts/`:
-    1. Crystallize multi-day emerging themes into new `concepts/` pages (and
-       merge any duplicate concepts cleanly, preserving aliases and links).
+    1. Crystallize multi-day emerging themes into new `concepts/` pages. When
+       merging a duplicate concept, fold its content, aliases, and links into
+       the canonical `concepts/<canonical>.md` and convert the duplicate into a
+       short `status: dormant` + `superseded_by: concepts/<canonical>` redirect
+       stub rather than deleting it or editing read-only `projects/`/`grants/`/
+       `hypotheses/` inbound references.
     2. Refresh any concept whose accumulated `## Shifts` have outrun its
        `## Thesis` / `## Frontier`, compacting integrated shifts.
     3. Hunt higher-order cross-vault connections/tensions across projects,
@@ -209,11 +212,13 @@ Run every check before committing — never skip a gate:
    ```
    Fix any validation error until exit code is `0` and `docs/rem-cycle/PULSE.md`
    is atomically refreshed.
-2. **Scoped frontmatter lint:**
+2. **Scoped frontmatter lint (when ≥1 existing graph page was created or modified):**
    ```bash
-   python3 <scuderia>/core/tools/lint-frontmatter.py --instance <vault> --paths <every_touched_concept_or_hypothesis_md>
+   python3 <scuderia>/core/tools/lint-frontmatter.py --instance <vault> --paths <existing_touched_concepts_or_hypotheses_md>
    ```
-   Must return `0 error(s)`.
+   Pass only existing `.md` files created or modified under `concepts/` or
+   `hypotheses/` (skip this step on pulse-only runs where no graph page changed,
+   and never pass deleted file paths). Must return `0 error(s)`.
 3. **Update `docs/rem-cycle/_state.yaml`:**
    - `schema_version: 1`
    - `last_run_at`: current ISO-8601 timestamp

@@ -142,15 +142,17 @@ def _collect_git_delta(
     last_commit: str | None,
     lookback_since: str,
     warnings: list[str],
-) -> tuple[list[str], list[str], str]:
-    """Return (new_paper_relpaths, active_non_paper_relpaths, cursor_basis)."""
+) -> tuple[list[str], list[str], str, int, bool]:
+    """Return (new_paper_relpaths, active_non_paper_relpaths, cursor_basis, non_rem_commits, cursor_valid)."""
     git_args = ["log", "--reverse", "--root", "--name-status", "--format=COMMIT\x1f%H\x1f%s"]
     cursor_basis = f"since:{lookback_since}"
+    cursor_valid = False
 
     if last_commit:
         if _commit_exists(vault, last_commit):
             git_args.append(f"{last_commit}..HEAD")
             cursor_basis = f"commit:{last_commit}"
+            cursor_valid = True
         else:
             warnings.append(
                 f"Cursor commit {last_commit} is unreachable; falling back to lookback since {lookback_since}"
@@ -162,12 +164,13 @@ def _collect_git_delta(
     proc = _run_git(vault, *git_args)
     if proc.returncode != 0:
         warnings.append(f"git log failed ({proc.returncode}): {proc.stderr.strip()}")
-        return [], [], cursor_basis
+        return [], [], cursor_basis, 0, False
 
     new_papers: list[str] = []
     seen_papers: set[str] = set()
     active_non_papers: list[str] = []
     seen_non_papers: set[str] = set()
+    non_rem_commits = 0
 
     skip_commit = False
     for raw_line in proc.stdout.splitlines():
@@ -175,6 +178,8 @@ def _collect_git_delta(
             parts = raw_line.split("\x1f", 2)
             subject = parts[2] if len(parts) == 3 else ""
             skip_commit = subject.startswith("rem-cycle(")
+            if not skip_commit:
+                non_rem_commits += 1
             continue
         if skip_commit or not raw_line.strip():
             continue
@@ -200,7 +205,7 @@ def _collect_git_delta(
                 seen_non_papers.add(relpath)
                 active_non_papers.append(relpath)
 
-    return new_papers, active_non_papers, cursor_basis
+    return new_papers, active_non_papers, cursor_basis, non_rem_commits, cursor_valid
 
 
 def _lookup_paper_requested_flags(
@@ -440,7 +445,7 @@ def build_briefing(
     resolved_mode = _resolve_mode(mode, last_deep_run, run_date)
 
     lookback_since = (run_date - datetime.timedelta(days=initial_lookback_days)).isoformat()
-    new_papers, active_non_paper_paths, cursor_basis = _collect_git_delta(
+    new_papers, active_non_paper_paths, cursor_basis, non_rem_commits, cursor_valid = _collect_git_delta(
         vault,
         last_commit=last_commit,
         lookback_since=lookback_since,
@@ -515,7 +520,11 @@ def build_briefing(
             pulse_yaml_text = raw_pulse
 
     durable_context = _snapshot_durable_context(vault)
-    head_matches_cursor = bool(head_sha and last_commit and head_sha == last_commit)
+    head_matches_cursor = bool(
+        head_sha
+        and last_commit
+        and (head_sha == last_commit or (cursor_valid and non_rem_commits == 0))
+    )
     quiet_day = (
         resolved_mode == "daily"
         and len(explicit_papers) == 0
@@ -531,6 +540,7 @@ def build_briefing(
         "last_deep_run": last_deep_run,
         "cursor_basis": cursor_basis,
         "head_matches_cursor": head_matches_cursor,
+        "non_rem_commits_since_cursor": non_rem_commits,
         "quiet_day": quiet_day,
         "warnings": warnings,
         "explicit_papers": explicit_papers,
@@ -556,6 +566,7 @@ def format_briefing(packet: dict[str, Any]) -> str:
         "last_deep_run": packet["last_deep_run"],
         "cursor_basis": packet["cursor_basis"],
         "head_matches_cursor": packet["head_matches_cursor"],
+        "non_rem_commits_since_cursor": packet["non_rem_commits_since_cursor"],
         "quiet_day": packet["quiet_day"],
         "counts": {
             "explicit_papers": len(packet["explicit_papers"]),

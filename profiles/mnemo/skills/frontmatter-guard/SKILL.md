@@ -32,9 +32,7 @@ health lives in `maintain`, citation-claim health lives in `citation-fixer`.
 > "Slug conventions" section — per-kind slug form),
 > `skills/conventions/quality.md` (citations — separate audit; see
 > `skills/citation-fixer/SKILL.md`),
-> `skills/conventions/capabilities.md` (the harness contract),
-> `skills/conventions/rem-cycle-contract.md` (the phase result + binary commit gate, when run
-> as a rem-cycle phase-1 delegate).
+> `skills/conventions/capabilities.md` (the harness contract).
 
 ## Capabilities
 

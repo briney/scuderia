@@ -102,7 +102,7 @@ summary:
 
 **Fully supported (all clusters):**
 - Thought-partner: `query`, `academic-verify`, `literature-research`,
-  `concept-synthesis`.
+  `topic-synthesis`.
 - Grant-writing: `grant-plan`, `grant-section`, `grant-coherence`,
   `grant-citations`, `grant-finalize`, `grant-ingest`.
 - Brain-building: `ingest`, `paper-ingest`, `ingest-pending-papers`,

@@ -38,7 +38,7 @@ four-layer model and references this file for the capability mapping.
 
 - **`brain-search` substitute (Grep + Glob).** Returns keyword matches
   with no ranking. Skills that lean heavily on semantic search (e.g.,
-  `literature-research`, `concept-synthesis`) work but with reduced
+  `literature-research`, `topic-synthesis`, `rem-cycle`) work but with reduced
   recall on conceptually-adjacent material. Skills should phrase queries
   literally (the words a paper would use) rather than abstractly.
 - **`spawn-subagent` cost.** Subagents are first-class but expensive.
@@ -74,7 +74,7 @@ Optional, for full capability surface:
 
 **Fully supported:**
 - Thought-partner: `query`, `academic-verify`, `literature-research`,
-  `concept-synthesis` (the last two with degraded `brain-search`).
+  `topic-synthesis` (the last two with degraded `brain-search`).
 - Grant-writing: `grant-plan`, `grant-section`, `grant-coherence`,
   `grant-citations`, `grant-finalize`, `grant-ingest`.
 - Brain-building (filesystem-only): `ingest`, `paper-ingest`,

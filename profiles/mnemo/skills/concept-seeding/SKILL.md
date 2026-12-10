@@ -29,20 +29,15 @@ eval_contract:
 The brain was built applied-end first: dense `grants/` and `projects/`, an almost
 empty `concepts/`. The cross-cutting ideas that belong in `concepts/` are trapped
 inside the applied pages' framing. This skill distills them **backward** out of
-that corpus — once — so the concept layer exists and the synthesis engine
-(reinforce / intersect) and the concept-grounded conversation surface have
-something to run on. Full design:
-the instance's private `docs/specs/`.
+that corpus — once — so the concept layer exists and both `rem-cycle`
+and the concept-grounded conversation surface have something to run on. Full
+design: the instance's private `docs/specs/`.
 
 > **Conventions:** `synthesis-layer-pages.md` (**the canonical concept anatomy**
 > this authors), `frontmatter.md` + `graph-and-links.md` (concept fields,
 > forward-only child→parent edges), `quality.md` (the notability gate,
 > cite-or-flag), `_output-rules.md` (verbatim-quote fidelity),
-> `rem-cycle-contract.md` (the binary gate — this skill is a waking,
-> conversational bootstrap, so its candidates land in the inventory for
-> your human's approval, never in a retired review queue),
-> `test-before-bulk.md` (test the
-> extraction on a sample first),
+> `test-before-bulk.md` (test the extraction on a sample first),
 > `skills/conventions/capabilities.md`. Character: `SOUL.md`; retain the
 > inventory approval and cite-or-flag requirements when delegating.
 
@@ -154,7 +149,8 @@ in the vault — it fetches nothing.
   auto-materialized.
 - **`rests_on` edits** on the relevant projects/grants, surfaced in the Phase-5
   batched review.
-- **A refreshed `concepts/README.md`** (via `concept-synthesis`).
+- **A refreshed `concepts/README.md`** (topical clusters and genealogies, no
+  legacy tier counters).
 
 ## Closeout
 
@@ -176,7 +172,7 @@ never stage or commit. An unapproved inventory is not a completed bootstrap.
   reformatting them.
 - Generic umbrella names ("machine learning", "antibodies"). If you cannot state
   the marinating bet, it is not a concept.
-- Reimplementing `concept-synthesis`'s tiering/map instead of calling it, or
-  running the full scan before testing extraction on a sample.
+- Running the full scan before testing extraction on a sample, or writing
+  retired legacy tier frontmatter (`tier`, `tier_label`, `mention_count`).
 - Treating this as a recurring job — it is a one-time bootstrap. Ongoing concept
-  discovery is a later rem-cycle phase.
+  discovery and evolution belong to `rem-cycle`.

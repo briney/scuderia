@@ -56,9 +56,9 @@ When the idea is a *candidate lens* — a recurring way of thinking, a framing, 
 persistent bet — but it is not yet obviously a full `concept`, do **not** force
 the triage at capture. File it as a `note` with `is_concept_stub: true` and a
 forward link, verbatim, no synthesis. Do not decide here whether it is a
-"reusable framework" vs "testable claim" vs "riff" — that is
-`concept-coalesce`'s job, later, once you can see whether it recurred. Only
-promote to `concepts/` or `hypotheses/` when the shape clearly fits *right now*;
+"reusable framework" vs "testable claim" vs "riff" — that is `rem-cycle`'s job,
+later, once you can see whether it recurs across active work. Only promote to
+`concepts/` or `hypotheses/` when the shape clearly fits *right now*;
 everything candidate-shaped becomes a stub.
 
 Capture rules:

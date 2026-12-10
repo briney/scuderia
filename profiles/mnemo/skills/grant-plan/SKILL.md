@@ -81,9 +81,10 @@ domain priors inform the Aims pressure-test), `raw-source-archive-upload`
 
 3. **Gather the substrate.** Read `RESEARCH.md` for the active threads and
    funding context. Pull the `project`, `hypothesis`, `concept`, and `method`
-   pages the grant builds on — chain to `skills/query/SKILL.md` and, for the
-   intellectual arc, `skills/concept-synthesis/SKILL.md`. Check the field state
-   behind the Significance pitch with `skills/literature-research/SKILL.md`.
+   pages the grant builds on — chain to `skills/query/SKILL.md` and read the
+   relevant `concepts/` pages + `docs/rem-cycle/PULSE.md` for the intellectual
+   arc. Check the field state behind the Significance pitch with
+   `skills/literature-research/SKILL.md`.
    The output is an inventory: what the brain already supports, what is thin,
    what is missing.
 

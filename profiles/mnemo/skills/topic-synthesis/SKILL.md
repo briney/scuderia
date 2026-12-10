@@ -9,14 +9,14 @@ triggers:
   - "synthesize across papers on"
   - "what's the brain's view on"
 eval_contract:
-  goal: Synthesize verified existing paper evidence into a cited topic page, or signal ripe topics in unattended mode.
+  goal: Synthesize verified existing paper evidence into a cited concept or hypothesis page on demand.
   dimensions:
     - "EVIDENCE — completed sources support every scientific claim and counterclaim"
     - "SCOPE — queued work is not counted as verified evidence or filled by this skill"
     - "OUTPUT — the page kind and existing-page updates follow the human gate"
   hard_fails:
     - Treating an incomplete queued page as completed evidence because a body exists.
-    - Fabricating source claims or authoring an unattended synthesis page.
+    - Fabricating source claims or blind-overwriting an existing page without human confirmation.
 ---
 
 # topic-synthesis — consolidate paper pages into a durable concept or hypothesis
@@ -59,7 +59,7 @@ lower-recall caveat carried into the output.
 
 ## Boundary against neighbouring skills
 
-This skill is one of four ways to interrogate the brain. Pick the right one:
+This skill is one of three waking ways to interrogate the brain. Pick the right one:
 
 - **`query`** — answers a one-shot question, conversationally. Does not
   file a page. Use when your human wants the answer right now.
@@ -67,18 +67,14 @@ This skill is one of four ways to interrogate the brain. Pick the right one:
   topic and files a `note` with the delta. Use when the question is
   "what's new about X" — the brain is the baseline, the lit is the
   target.
-- **`concept-synthesis`** — dedupes and tiers `concept`/`note` stubs
-  capturing your human's *own* recurring thinking. Operates on your human's
-  intellectual history, not on the literature. Use when "synthesize my
-  concepts" or "find patterns across my notes."
 - **`topic-synthesis` (this skill)** — consolidates *paper* pages into a
-  durable `concept` or `hypothesis`. Operates on the literature already
-  in the brain. Use when "what does the brain know about X" warrants a
+  durable `concept` or `hypothesis` on demand. Operates on the literature
+  already in the brain. Use when "what does the brain know about X" warrants a
   permanent page, not just a conversational answer.
 
-A topic-synthesis output may later become an input to `concept-synthesis`
-if your human riffs on the same idea in notes — that is fine; the two layer
-without conflict.
+Ongoing offline concept evolution across newly arriving papers, meetings, and
+notes is handled by `rem-cycle` (`skills/rem-cycle/SKILL.md`); a page authored
+here becomes part of that living synthesis layer cleanly.
 
 ## Phases
 
@@ -188,7 +184,7 @@ without conflict.
   ask-user gate as the existing-page check above. Preserve the applicable
   source links and existing Shifts history. Do not bulk-repoint inbound
   paper links during the split: both original and sibling paths resolve;
-  later retroactive-linking can update those edges deliberately.
+  a later `maintain` pass can update inbound links on durable pages deliberately.
 
 - **Supersede and redirect (extending to a broader scope).** When the
   topic has genuinely outgrown the existing page — the synthesis scope

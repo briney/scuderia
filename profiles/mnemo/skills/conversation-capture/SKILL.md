@@ -96,9 +96,9 @@ where they matter and interprets the rest.
 6. **Chain forward.** Add `[[kind/slug]]` wikilinks and typed edges to every page
    the conversation connects to. Never hand-write backlinks — they are derived
    (`skills/conventions/graph-and-links.md`). Then:
-   - **`discussion`** that moved a concept → chain to `reinforce` (a directed
-     Shift) / `concept-synthesis`; a testable claim that fell out → seed a
-     `hypotheses/` page.
+   - **`discussion`** that moved a concept → update the concept's `## Shifts`
+     / `## Thesis` directly (or let `rem-cycle` consolidate it on the next
+     pass); a testable claim that fell out → seed a `hypotheses/` page.
    - **`fit`** → link the technique/model and the use-case (`project`/`concept`).
    - **`explainer`** → stands alone; may optionally enrich the anchor paper's
      understanding, but the artifact lives here, keeping `papers/` uniform.

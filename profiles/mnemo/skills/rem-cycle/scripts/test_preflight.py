@@ -381,6 +381,20 @@ class TestPreflight(unittest.TestCase):
             self.assertEqual(packet["active_non_papers"], [])
             self.assertEqual(packet["explicit_papers"], [])
             self.assertTrue(packet["quiet_day"])
+            self.assertTrue(packet["head_matches_cursor"])
+            self.assertEqual(packet["non_rem_commits_since_cursor"], 0)
+
+            # Once a real non-rem-cycle commit lands, head_matches_cursor flips False
+            _write_md(
+                vault / "notes" / "new-note.md",
+                {"kind": "note", "slug": "new-note", "title": "New Note"},
+                "A real note.",
+            )
+            _commit_all(vault, "add real note", iso_date="2026-12-10T01:00:00-08:00")
+            packet2 = preflight.build_briefing(vault, today=datetime.date(2026, 12, 10))
+            self.assertFalse(packet2["head_matches_cursor"])
+            self.assertEqual(packet2["non_rem_commits_since_cursor"], 1)
+            self.assertFalse(packet2["quiet_day"])
 
     def test_preflight_drops_missing_deferred_and_ignores_dirty_worktree(self) -> None:
         import preflight

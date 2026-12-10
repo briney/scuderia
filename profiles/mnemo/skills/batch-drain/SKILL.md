@@ -30,7 +30,7 @@ The one invariant that governs every task where the orchestrator breaks a large
 list of work items into `delegate_task` batches and dispatches them in waves.
 This is the *scheduling discipline only*. What each subagent *does* is specified
 by the calling skill (`paper-ingest` handles assigned papers; `therapeutic-antibody-registry`
-enriches entry blocks; `retroactive-linking` re-links a shard of pages). This
+enriches entry blocks; `literature-dive` ingests paper waves). This
 skill owns the loop that moves items through those workers without dropping any,
 re-dispatching early, or building on incomplete results.
 
@@ -132,8 +132,5 @@ Consumers (edit these to point here rather than restating the loop inline):
 - `skills/literature-dive/SKILL.md` — batches of selected papers, new or existing.
 - `skills/therapeutic-antibody-registry/references/enrichment-sweep-recipe.md` —
   bulk enrichment sweeps of the antibody registry.
-- `skills/retroactive-linking/SKILL.md` and `skills/retroactive-linking-shard-worker/SKILL.md` —
-  corpus sharding for re-link passes.
-- `skills/rem-cycle/SKILL.md` — scheduled phase jobs; batch shapes discovered at runtime, not fixed here.
 - `references/antibody-target-hitlist/templates/full-run-prompt.md` — target-profile
   build at scale (reference corpus, not a skill).

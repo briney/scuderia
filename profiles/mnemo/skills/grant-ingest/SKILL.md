@@ -243,8 +243,9 @@ role*, never against a required checklist. Roles seen so far:
    threads and funding context. The analysis must say where this grant lands —
    what it advances, what it proposes that other grants also propose, what it
    opens. Cross-*grant* synthesis is deliberately **not** done here: it belongs
-   to `skills/concept-synthesis/SKILL.md`, run after a batch of grants is in,
-   so the first grants ingested are not at a synthesis disadvantage.
+   to `skills/rem-cycle/SKILL.md` (or on-demand `skills/topic-synthesis/SKILL.md`),
+   run after a batch of grants is in, so the first grants ingested are not at a
+   synthesis disadvantage.
 
 10. **Archive the package.** Every package document goes through the `_drop/` →
     R2 pipeline; the binary never enters git. The grant page carries one
@@ -332,8 +333,8 @@ created before the runner produces the manuscript page.
   intact or it is lost.
 - Creating `hypothesis` pages from grant content — hypotheses derive from
   brainstorming and literature review, not grant restatement.
-- Hand-maintaining cross-grant synthesis pages — that is `concept-synthesis`'s
-  job, run after a batch of grants is in.
+- Hand-maintaining cross-grant synthesis pages — that is `rem-cycle`'s (or
+  on-demand `topic-synthesis`'s) job once grants are in.
 - Ingesting every cited reference — only key citations enter the queue, and even
   those are not distilled inline. Fact-sourcing citations are dropped.
 - Accumulating unnecessary paper extraction in the grant context instead

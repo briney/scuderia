@@ -106,8 +106,8 @@ as-submitted package).
 7. **Surface the program-state delta.** Offer your human a suggested `RESEARCH.md`
    funding-context update (e.g. "R01 — submitted, awaiting review"). Do not
    auto-edit `RESEARCH.md` — it is hand-curated program state. Note that the
-   grant is now available for cross-grant `skills/concept-synthesis/SKILL.md`;
-   do not run that synthesis here.
+   grant is now available for cross-grant synthesis on the next `rem-cycle`
+   run; do not run that synthesis here.
 
 ## Output
 
